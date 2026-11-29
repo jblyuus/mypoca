@@ -372,6 +372,9 @@ button.gochip{font-family:inherit;line-height:inherit;letter-spacing:inherit;tex
 
 /* ===== Barra de artistas / units ===== */
 .arbar{display:flex;align-items:flex-start;gap:10px;margin:4px 0 12px}
+#v[data-view="ped"]>.arbar{margin-bottom:0}
+#v[data-view="ped"]>.arbar .arrow{align-items:flex-start;padding-bottom:2px}
+#v[data-view="ped"]>.arbar + .seg{margin-top:8px}
 .arcfg{flex:none;width:52px;height:52px;border-radius:50%;border:1px solid var(--gb);padding:0;background:color-mix(in srgb,var(--card) 60%,transparent);color:var(--mu);display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .arcfg svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .arrow{display:flex;gap:12px;overflow-x:auto;flex:1;min-width:0;padding:2px 3px 4px;scrollbar-width:none}.arrow::-webkit-scrollbar{display:none}
@@ -649,7 +652,7 @@ button.frame-option[aria-pressed="true"]{border-color:var(--ac);box-shadow:inset
 .grid.postcard-grid,.mgrid.postcard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .grid.postcard-grid img,.mgrid.postcard-grid img{display:block;width:100%;height:auto;aspect-ratio:auto}
 .flip-card{position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:9px;perspective:720px;touch-action:pan-y}
-.flip-card-sides{position:absolute;inset:0;border-radius:inherit;transform-style:preserve-3d;transition:transform .48s cubic-bezier(.2,.75,.25,1)}
+.flip-card-sides{position:absolute;inset:0;border-radius:inherit;transform-style:preserve-3d;transition:transform .66s cubic-bezier(.32,.03,.22,1)}
 .flip-card[data-flipped="true"] .flip-card-sides{transform:rotateY(180deg)}
 .flip-card .flip-front,.flip-card .flip-back{position:absolute;inset:0;display:block;width:100%;max-width:none;height:100%;object-fit:contain;border-radius:inherit;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--bd)}
 .flip-card .flip-back{transform:rotateY(180deg)}
@@ -856,32 +859,49 @@ html:has(#modal.on){overflow-y:hidden}
 #modal.on{visibility:visible;opacity:1;pointer-events:auto;animation:none;transition-delay:0s}
 #modal #sheet{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:0 22px 78px #0004;overscroll-behavior:contain;scrollbar-width:thin;max-height:calc(100dvh - 2 * clamp(10px,3.5vw,26px) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 #modal:not(.on) #sheet{animation:none!important}
-#modal.on:not(.closing) #sheet{animation:sheet-enter .4s var(--ease-out) both!important}
-#modal.on.closing{animation:mOut .24s ease-out both;pointer-events:none}
-#modal.on.closing #sheet{animation:sheet-exit .24s ease-out both!important}
-#modal.fresh.on:not(.closing) #sheet :is(.fm,.vw,.poster-editor)>:is(h3,.pvbox,.catalog-actions,.fs,.pe-section,.bkh):nth-child(-n+8){animation:content-enter .38s .09s var(--ease-out) backwards}
+#modal.on:not(.closing) #sheet{animation:sheet-enter .54s var(--ease-out) backwards!important}
+#modal.on.closing{animation:mOut .3s ease-out both;pointer-events:none}
+#modal.on.closing #sheet{animation:sheet-exit .3s ease-out both!important}
+#modal.fresh.on:not(.closing) #sheet :is(.fm,.vw,.poster-editor)>:is(h3,.pvbox,.catalog-actions,.fs,.pe-section,.bkh):nth-child(-n+8){animation:content-enter .46s .12s var(--ease-out) backwards}
 #modal:has(.fm) #sheet{max-width:550px}
 #modal:has(.poster-editor) #sheet{max-width:700px}
 #sheet .fs,.pe-section{background:var(--surface-soft)}
 #sheet label{font-weight:500}
 .fbar,.pe-actions,.news-editor-actions{background:var(--surface);bottom:-10px;box-shadow:0 -8px 20px color-mix(in srgb,var(--tx) 6%,transparent)}
 .toast{white-space:normal;text-align:center;width:max-content;max-width:calc(100% - 30px);animation:page-enter .34s var(--ease-out) both}
-#v.in>*{animation:page-enter .42s var(--ease-out) backwards;animation-delay:calc(min(var(--i,0),5)*28ms)}
-#v.in :is(.grid,.mgrid,.tiles)>:nth-child(-n+12){animation:card-enter .46s var(--ease-out) backwards;animation-delay:calc(55ms + min(var(--i,0),8)*25ms)!important}
-#v.in :is(.order-row,.kv){animation:content-enter .38s var(--ease-out) backwards;animation-delay:calc(min(var(--ri,0),6)*22ms)!important}
-#v.profile-pane-motion>.social-segments~*,#pubp>.profile-pane-motion>.social-segments~*{animation:content-enter .38s var(--ease-out) backwards}
-#nav button.nav-arrive{animation:nav-arrive .4s var(--ease-out) backwards}
-#nav button.nav-arrive svg{animation:nav-icon .42s var(--ease-out) backwards}
+#v.in>*{animation:page-enter .55s var(--ease-out) backwards;animation-delay:calc(min(var(--i,0),5)*28ms)}
+#v.in :is(.grid,.mgrid,.tiles)>:nth-child(-n+12){animation:card-enter .61s var(--ease-out) backwards;animation-delay:calc(40ms + min(var(--i,0),9)*42ms)}
+#v.in :is(.order-row,.kv){animation:content-enter .48s var(--ease-out) backwards;animation-delay:calc(min(var(--ri,0),6)*29ms)}
+#v.profile-pane-motion>.social-segments~*,#pubp>.profile-pane-motion>.social-segments~*{animation:content-enter .5s var(--ease-out) backwards}
+#social-results>.social-person:nth-of-type(-n+6),#social-results .social-discover-posts{animation:content-enter .5s var(--ease-out) backwards}
+#nav button.nav-arrive{animation:nav-arrive .52s var(--ease-out) backwards}
+#nav button.nav-arrive svg{animation:nav-icon .52s var(--ease-out) backwards}
 #nav button:active:not(:disabled),button.fab:active{transform:scale(.92)}
 .hub svg{animation:none;transition:transform .36s var(--ease-out)}
 .hub button:active svg{transform:translateY(-3px) scale(1.08)}
-@keyframes sheet-enter{from{opacity:0;transform:translateY(26px) scale(.965)}to{opacity:1;transform:none}}
-@keyframes sheet-exit{to{opacity:0;transform:translateY(15px) scale(.985)}}
-@keyframes page-enter{from{opacity:0;translate:var(--dx,0px) 13px}to{opacity:1;translate:none}}
-@keyframes card-enter{from{opacity:0;translate:0 12px;scale:.96}to{opacity:1;translate:none;scale:1}}
-@keyframes content-enter{from{opacity:0;translate:0 10px}to{opacity:1;translate:none}}
-@keyframes nav-arrive{from{background-color:transparent}to{background-color:var(--tint)}}
-@keyframes nav-icon{0%{transform:translateY(3px) scale(.86)}65%{transform:translateY(-3px) scale(1.09)}100%{transform:translateY(-1px)}}
+@keyframes sheet-enter{
+ 0%{opacity:0;transform:translateY(43px) scale(.935)}
+ 70%{opacity:1;transform:translateY(-4px) scale(1.005)}
+ 100%{opacity:1;transform:none}
+}
+@keyframes sheet-exit{to{opacity:0;transform:translateY(30px) scale(.96)}}
+@keyframes page-enter{from{opacity:0;translate:var(--dx,0px) 22px}to{opacity:1;translate:none}}
+@keyframes card-enter{
+ 0%{opacity:0;translate:0 24px;scale:.91;rotate:-2deg}
+ 75%{opacity:1;translate:0 -2px;scale:1.012;rotate:0deg}
+ 100%{opacity:1;translate:none;scale:1;rotate:0deg}
+}
+@keyframes content-enter{from{opacity:0;translate:0 18px}to{opacity:1;translate:none}}
+@keyframes nav-arrive{
+ 0%{background-color:transparent}
+ 45%{background-color:color-mix(in srgb,var(--ac) 22%,var(--surface))}
+ 100%{background-color:var(--tint)}
+}
+@keyframes nav-icon{
+ 0%{transform:translateY(5px) scale(.8)}
+ 57%{transform:translateY(-5px) scale(1.18)}
+ 100%{transform:translateY(-1px)}
+}
 @media (hover:hover){
  #nav button:hover,.sec:hover,.avb:hover{background:var(--tint)}
  .hub button:hover,.social-person:hover{transform:translateY(-2px);border-color:var(--ac)}
@@ -1427,6 +1447,14 @@ async function flipPhotocard(card,button){
   if(!card.isConnected)return;
   const turned=card.dataset.flipped!=="true";
   card.dataset.flipped=String(turned);
+  if(card.animate&&!RM()){
+   card.flipLift?.cancel();
+   card.flipLift=card.animate([
+    {transform:"none"},
+    {transform:"translateY(-5px) scale(1.045)",offset:.47},
+    {transform:"none"}
+   ],{duration:660,easing:"cubic-bezier(.25,.65,.28,1)"});
+  }
   const control=button||card.querySelector(".flip-control")||card.closest(".fvk")?.querySelector(".flip-control");
   if(control){
    control.setAttribute("aria-pressed",String(turned));
@@ -3825,10 +3853,10 @@ function flyPhotocard(item,target,from){
    if(item.imgBack){
     await flight.querySelector(".flip-card-sides").animate(
      [{transform:"rotateY(0deg)"},{transform:"rotateY(360deg)"}],
-     {duration:560,easing:"ease-in-out"}
+     {duration:680,easing:"ease-in-out"}
     ).finished;
    }else{
-    await flight.animate([{opacity:.45,transform:"scale(.94)"},{opacity:1,transform:"none"}],
+    await flight.animate([{opacity:.35,transform:"translateY(9px) scale(.9)"},{opacity:1,transform:"none"}],
      {duration:180,easing:"ease-out"}).finished;
    }
    if(!flight.isConnected||!target.isConnected)return;
@@ -3836,9 +3864,16 @@ function flyPhotocard(item,target,from){
    if(!to.width||!to.height)return;
    await flight.animate([
     {transform:"translate(0,0) scale(1)"},
-    {transform:`translate(${dx*.55}px,${dy*.55-22}px) scale(${(1+to.width/from.width)/2})`,offset:.57},
+    {transform:`translate(${dx*.55}px,${dy*.55-34}px) scale(${(1+to.width/from.width)/2})`,offset:.57},
     {transform:`translate(${dx}px,${dy}px) scale(${to.width/from.width},${to.height/from.height})`}
-   ],{duration:620,easing:"cubic-bezier(.2,.7,.25,1)",fill:"forwards"}).finished;
+   ],{duration:720,easing:"cubic-bezier(.2,.7,.25,1)",fill:"forwards"}).finished;
+   if(flight.isConnected&&target.isConnected){
+    target.animate?.([
+     {transform:"scale(1)",boxShadow:"0 0 0 2px var(--ac)"},
+     {transform:"scale(1.028)",boxShadow:"0 0 0 5px transparent",offset:.42},
+     {transform:"none",boxShadow:"0 0 0 7px transparent"}
+    ],{duration:420,easing:"ease-out"});
+   }
   }catch(e){}finally{cleanup()}
  })();
 }
@@ -4241,7 +4276,14 @@ async function findSocial(term){
  const version=++discoverVersion,who=meId(),{artists,groups}=socialInterests();
  const goIds=new Set(socialPartnerGos().map(go=>String(go.id)));
  discoverStatus="Buscando perfiles y publicaciones…";
- if(tab==="social"&&socialTab==="discover")render();
+ if(tab==="social"&&socialTab==="discover"){
+  const results=$("social-results");
+  if(results){
+   const input=$("social-search");
+   if(input&&input.value!==discoverInput)input.value=discoverInput;
+   results.innerHTML=socialDiscoverHtml();
+  }else render();
+ }
  try{
   const result=await socialRpc("social_discover_content",{
    term:discoverQuery.startsWith("@")&&query?"@"+query:query,artist_keys:[...artists.keys()],
@@ -4726,7 +4768,7 @@ render=function(){
   [...v.children].forEach((c,i)=>c.style.setProperty("--i",i));
   v.querySelectorAll(".grid,.tiles,.mgrid").forEach(g=>[...g.children].slice(0,12).forEach((c,i)=>c.style.setProperty("--i",i)));
   v.querySelectorAll(".card").forEach(c=>c.querySelectorAll(".row,.kv").forEach((r,k)=>r.style.setProperty("--ri",k)));
-  v.style.setProperty("--dx",VDIR*12+"px");
+  v.style.setProperty("--dx",VDIR*24+"px");
   if(tab=="gas"&&!rm)v.querySelectorAll(".big,.kv b").forEach(countUp)}
  VDIR=0;
  v.querySelectorAll(".seg,.chips").forEach((e,i)=>{const o=sv[i],same=o&&pc==ctx;if(same)e.scrollLeft=o.sl;
@@ -4735,12 +4777,12 @@ render=function(){
    if(same&&o.l!=null&&!rm&&p.animate&&(o.l!=b.offsetLeft||o.w!=b.offsetWidth))p.animate([{transform:`translateX(${o.l-b.offsetLeft}px)`,width:o.w+"px"},{transform:"translateX(0)",width:b.offsetWidth+"px"}],{duration:230,easing:"cubic-bezier(.2,.78,.24,1)"})}
   if(same&&b&&e.scrollWidth>e.clientWidth)e.scrollTo({left:b.offsetLeft-(e.clientWidth-b.offsetWidth)/2,behavior:rm?"auto":"smooth"})});
  SEGP.ctx=ctx;
- const t=$("ttl");if(_ttl&&_ttl!==t.textContent&&!rm&&t.animate)t.animate([{opacity:0,transform:"translateY(-9px)"},{opacity:1,transform:"none"}],{duration:350,easing:"cubic-bezier(.2,.78,.24,1)"});_ttl=t.textContent};
+ const t=$("ttl");if(_ttl&&_ttl!==t.textContent&&!rm&&t.animate)t.animate([{opacity:0,transform:"translateY(17px)"},{opacity:1,transform:"none"}],{duration:460,easing:"cubic-bezier(.2,.78,.24,1)"});_ttl=t.textContent};
 function countUp(e){const t=e.textContent,n=parseFloat(t.replace(/[^0-9.\-]/g,""));if(!isFinite(n)||!n)return;const s=performance.now();(function f(now){const k=Math.min(1,(now-s)/900);if(k<1){e.textContent=money(n*(1-Math.pow(1-k,3)));requestAnimationFrame(f)}else e.textContent=t})(s)}
 var _go=go,goB=0,goN=null;
 go=function(t){if(goB){goN=t;return}
  if(RM()||!document.body.animate||t==tab){VDIR=0;return _go(t)}
- goB=1;const d=Math.sign(ti(t)-ti(tab))||1,a=$("v").animate([{opacity:1,transform:"none"},{opacity:0,transform:`translateX(${-d*9}px)`}],{duration:125,easing:"ease-out",fill:"forwards"});
+ goB=1;const d=Math.sign(ti(t)-ti(tab))||1,a=$("v").animate([{opacity:1,transform:"none"},{opacity:0,transform:`translateX(${-d*16}px)`}],{duration:145,easing:"ease-in",fill:"forwards"});
  a.onfinish=()=>{a.cancel();goB=0;const n=goN||t;goN=null;VDIR=Math.sign(ti(n)-ti(tab))||1;_go(n)}};
 var _sg=setG;setG=function(k){anim=true;_sg(k)};
 /* ventanas flotantes */
@@ -4754,7 +4796,7 @@ var _sg=setG;setG=function(k){anim=true;_sg(k)};
   if(M.classList.contains("closing")){clearTimeout(cmT);M.classList.remove("closing");return _c()}
   if(RM()||!M.classList.contains("on"))return _c();
   retBook=0;if(bkDirty){bkDirty=false;render()}
-  M.classList.add("closing");clearTimeout(cmT);cmT=setTimeout(()=>{if(M.classList.contains("closing"))M.classList.remove("closing","on")},240)}})();
+  M.classList.add("closing");clearTimeout(cmT);cmT=setTimeout(()=>{if(M.classList.contains("closing"))M.classList.remove("closing","on")},300)}})();
 /* avisos */
 toast=function(m){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.classList.add("out"),2300);setTimeout(()=>t.remove(),2650)};
 /* perfil público */
@@ -4776,7 +4818,7 @@ render();
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.64",VK="mypoca-ver";
+const APP_VER="1.66",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
