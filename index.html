@@ -1029,7 +1029,9 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .binder-decor-select{position:absolute;inset:0;border:0;background:none;padding:0;touch-action:none}
 .binder-transform{display:none;place-items:center;position:absolute;right:-12px;bottom:-12px;width:28px;height:28px;padding:0;border:1px solid #fff9;border-radius:50%;background:#24436a;color:#fff;touch-action:none}
 .binder-decor[data-selected=true] .binder-transform,.binder-transform:focus-visible{display:grid}
-.binder-sticker-set h4{margin:12px 0 6px;color:var(--tx);font-size:13px}
+#modal:has(.binder-decor-gallery),#modal:has(.binder-decor-gallery) #sheet{-webkit-backdrop-filter:none;backdrop-filter:none}
+#modal.on:has(.binder-decor-gallery) #sheet{animation:none!important}
+.binder-decor-gallery .binder-sticker-art{filter:none}
 .binder-shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px}
 .binder-shapes button.sec{display:grid;place-items:center;padding:5px;min-width:0;color:inherit}
 .binder-shapes .binder-sticker-art{width:34px;height:34px}
@@ -4971,7 +4973,7 @@ var _sg=setG;setG=function(k){anim=true;_sg(k)};
  new MutationObserver(()=>{if(M.classList.contains("on")){if(!M._on){M._on=1;M.classList.add("fresh");setTimeout(()=>M.classList.remove("fresh"),900)}}else M._on=0}).observe(M,{attributes:true,attributeFilter:["class"]});
  new MutationObserver(()=>{if(M.classList.contains("closing")){clearTimeout(cmT);M.classList.remove("closing")}
   const h=(SH.querySelector("h3")||{}).textContent||"";
-  if(M._on&&!M.classList.contains("fresh")&&lastH&&h!==lastH&&!RM()&&SH.animate)SH.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"});
+  if(M._on&&!M.classList.contains("fresh")&&lastH&&h!==lastH&&!RM()&&SH.animate&&!SH.querySelector(".binder-decor-gallery"))SH.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"});
   lastH=h}).observe(SH,{childList:true});
  var _c=closeM;closeM=function(){
   if(M.classList.contains("closing")){clearTimeout(cmT);M.classList.remove("closing");return _c()}
@@ -4995,7 +4997,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.69",VK="mypoca-ver";
+const APP_VER="1.70",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -6001,14 +6003,24 @@ function previewBinderStickerColor(input){
  $("binder-sticker-sets").style.color=input.value;
 }
 
+function paintBinderStickerFamily(family){
+ const container=$("binder-sticker-sets");
+ if(!container||!Object.hasOwn(BINDER_STICKERS,family))return;
+ const [title,shapes]=BINDER_STICKERS[family];
+ container.innerHTML=shapes.map(([shape,label])=>`<button class="sec" type="button" aria-label="${label} · ${title}" onclick="addBinderShape('${family}','${shape}')">${binderStickerArt(family,shape)}</button>`).join("");
+}
+
 function openBinderDecorGallery(){
  if(!currentBinder()?.covers[binderPage])return;
  binderStickerDraft=null;
- openM(`<section class="binder-view">
+ const sheet=$("sheet");
+ for(const animation of sheet.getAnimations?.()||[])animation.cancel();
+ openM(`<section class="binder-view binder-decor-gallery">
   <div class="binder-titlebar"><h3>Agregar decoración</h3><button class="sec sm" type="button" onclick="showBinder()">Volver</button></div>
   <div class="binder-gallery"><b>Stickers</b>
+   <label for="binder-sticker-family">Estilo</label><select id="binder-sticker-family" onchange="paintBinderStickerFamily(this.value)">${Object.entries(BINDER_STICKERS).map(([family,[title]])=>`<option value="${family}">${title}</option>`).join("")}</select>
    <label for="binder-sticker-color">Color</label><input id="binder-sticker-color" type="color" value="#c18edb" oninput="previewBinderStickerColor(this)">
-   <div id="binder-sticker-sets" style="color:#c18edb">${Object.entries(BINDER_STICKERS).map(([family,[title,shapes]])=>`<section class="binder-sticker-set"><h4>${title}</h4><div class="binder-shapes">${shapes.map(([shape,label])=>`<button class="sec" type="button" aria-label="${label} · ${title}" onclick="addBinderShape('${family}','${shape}')">${binderStickerArt(family,shape)}</button>`).join("")}</div></section>`).join("")}</div>
+   <div id="binder-sticker-sets" class="binder-shapes" style="color:#c18edb" role="group" aria-label="Stickers del estilo seleccionado"></div>
   </div>
   <form class="binder-gallery" onsubmit="event.preventDefault();addBinderText()">
    <label for="binder-sticker-text">Letras de cuentas</label><input id="binder-sticker-text" maxlength="45" placeholder="Ej. KARINA ♥" required>
@@ -6024,7 +6036,8 @@ function openBinderDecorGallery(){
    <div id="binder-image-status" class="mu" role="status"></div>
   </div>
  </section>`);
- $("sheet").scrollTop=0;
+ paintBinderStickerFamily($("binder-sticker-family").value);
+ sheet.scrollTop=0;
 }
 
 function addBinderDecoration(entry){
