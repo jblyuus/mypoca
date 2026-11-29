@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "mypoca",
+  "short_name": "mypoca",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eff6fd",
+  "theme_color": "#eff6fd",
+  "icons": [
+    {
+      "src": "./icons/mypoca-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/mypoca-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
