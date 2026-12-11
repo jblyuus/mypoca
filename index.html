@@ -2746,11 +2746,13 @@ function scheduleCatalogIndex(){
  clearTimeout(catalogTimer);
  catalogTimer=setTimeout(indexCatalogBatch,1200);
 }
+let catalogLastPoll=0;
 async function indexCatalogBatch(){
  const user=auth?.user?.id;
  if(!user||document.hidden||catalogRunning)return;
  if(user!==catalogWorkerUser){catalogWorkerUser=user;catalogSkipped=new Set()}
  catalogRunning=true;
+ catalogLastPoll=Date.now();
  try{
   if(catalogSkipped.size>=120)return;
   const rows=await api("POST","rpc/mypoca_catalog_pending",{skip_markers:[...catalogSkipped]});
@@ -2904,7 +2906,7 @@ function applyCatalogMatch(index){
  panel.textContent="Datos aplicados. Revisa los campos antes de guardar.";
 }
 
-let publicCatalogTimer,publicCatalogRunning=false,publicCatalogScanned=0;
+let publicCatalogTimer,publicCatalogRunning=false,publicCatalogScanned=0,publicCatalogFinishedAt=0;
 let publicCatalogSkipped=new Set(),publicCatalogMessage="La revisión empieza al abrir mypoca.";
 function publicCatalogSettings(){
  return `<h3 style="margin:22px 0 4px">Catálogo de piezas publicadas</h3>
@@ -2920,10 +2922,12 @@ function updatePublicCatalogStatus(message){
 function retryPublishedCatalogIndex(){
  if(!isAdmin()||publicCatalogRunning)return;
  publicCatalogSkipped.clear();
+ publicCatalogFinishedAt=0;
  schedulePublishedCatalogIndex();
 }
 function schedulePublishedCatalogIndex(){
- if(!isAdmin()||document.hidden||publicCatalogRunning||publicCatalogTimer)return;
+ if(!isAdmin()||document.hidden||publicCatalogRunning||publicCatalogTimer||
+    Date.now()-publicCatalogFinishedAt<10*60000)return;
  publicCatalogTimer=setTimeout(indexPublishedCatalog,1500);
 }
 async function indexPublishedCatalog(){
@@ -2951,6 +2955,7 @@ async function indexPublishedCatalog(){
    publicCatalogScanned+=batch.length;
   }
   more=rows?.length===6;
+  if(!more)publicCatalogFinishedAt=Date.now();
   const missing=publicCatalogSkipped.size?` ${publicCatalogSkipped.size} fotos no se pudieron leer.`:"";
   updatePublicCatalogStatus(more?`Revisando piezas publicadas · ${publicCatalogScanned} procesadas.`:"Revisión de piezas publicadas completada."+missing);
  }catch(e){
@@ -2962,7 +2967,9 @@ async function indexPublishedCatalog(){
  }
 }
 
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleCatalogIndex()});
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden&&Date.now()-catalogLastPoll>=5*60000)scheduleCatalogIndex();
+});
 function buscarId(id,w){const i=(w?S.wish:S.items).find(x=>x.id==id);buscar(i&&i.img)}
 async function buscar(src){const o=$("bres");if(!src){o.textContent="Primero agrega la foto.";return}
  if(!auth){o.textContent="Inicia sesión en Ajustes (ícono de controles en tu Perfil) para usar la búsqueda.";return}
@@ -4176,7 +4183,7 @@ function favSec(c,mode,sl){c=Object.assign({},FV_DEF,c||fvCfg());mode=mode||"me"
  ${extras.length?`<details class="fv-more"><summary>Más favoritas (${extras.length})</summary><div class="fvg">${extras.join("")}</div></details>`:""}
  ${me?'<button type="button" class="sec sm fv-add" onclick="addFav()">＋ Añadir favorita</button>':""}</div>`}
 function favPub(fv){if(!fv||!Array.isArray(fv.s)||!fv.s.some(x=>x&&x.i))return"";
- return favSec(fv.c,"pub",fv.s.map(x=>x&&x.i?{img:x.i,imgBack:x.b,name:x.n||"",_w:x.src==="wish"}:null))}
+ return favSec(fv.c,"pub",fv.s.map(x=>x&&x.i?{img:x.thumb||x.i,imgBack:x.b,name:x.n||"",_w:x.src==="wish"}:null))}
 function visiblePublicFavorites(fv,privacy){
  if(!Array.isArray(fv?.s))return fv;
  return {...fv,s:fv.s.map(slot=>{
@@ -4470,7 +4477,18 @@ function publicCatalogFields(item){
  if(orderPieceKind(item)==="prod")return {type:item.type==="Álbum"?"album":"other"};
  return {};
 }
-async function pubPush(){const p=S.profile||{},u=uname(p.user),user=meId();if(!user||!p.pub)return;if(u.length<3)throw new Error("Tu @usuario debe tener al menos 3 letras o números (Editar perfil).");
+let publicProfileWrite=Promise.resolve(),confirmedPublicSnapshot=null;
+function pubPush(){
+ const user=meId();
+ publicProfileWrite=publicProfileWrite.catch(()=>{}).then(()=>{if(meId()===user)return publishProfileSnapshot()});
+ return publicProfileWrite;
+}
+async function publicSnapshotDigest(row){
+ if(!globalThis.crypto?.subtle)return "";
+ const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(row)));
+ return Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+async function publishProfileSnapshot(){const p=S.profile||{},u=uname(p.user),user=meId();if(!user||!p.pub)return;if(u.length<3)throw new Error("Tu @usuario debe tener al menos 3 letras o números (Editar perfil).");
  await imgSync(false,"pub");
  const pv=p.priv||{},col=pv.col?[]:ev().filter(i=>home(i)&&i.img),ped=pv.ped?[]:ev().filter(i=>!i.manual&&!home(i)&&i.img),wi=pv.wish?[]:S.wish.filter(i=>i.img);
  const c2=await Promise.all(col.map(async i=>({n:i.name||"",g:i.grupo||"",go:i.go||"",t:i.tags||[],p:i.type==="PC"?1:0,k:orderPieceKind(i),e:pieceUsesEra(i.type)&&eraById(i.era)?i.era:"",i:await pubImg(i.img,220),...(i.imgBack?{b:await pubImg(i.imgBack,220)}:{}),...publicCatalogFields(i)}))),
@@ -4481,17 +4499,40 @@ async function pubPush(){const p=S.profile||{},u=uname(p.user),user=meId();if(!u
  const fv=await favPubData(pv);
  if(user!==meId()||S.profile!==p||!p.pub)return;
  const {artists,groups}=socialInterests();
- const row={user_id:user,username:u,name:p.name||"",photo,data:{bn,bc,th,discoveryArtists:[...artists.keys()],discoveryGroups:[...groups.keys()],cardColor:profileColor(p.cardColor),frame:allowedFrame(p.frame,frameLevel(lvl,p.frameLevel),{creator:true,gom:true}),frameLevel:p.frameLevel,ig:socUrl(p.ig),tt:socUrl(p.tt),desc:p.desc||"",interestsVersion:1,favoriteGroups:cleanInterestList(p.favoriteGroups),biases:cleanInterestList(p.biases),gos:goVis(goMerge(p.gos,[...new Set(col.concat(ped).map(i=>i.go).filter(Boolean))])).map(g=>({id:g.id,n:g.n,ext:g.ext?1:0})),lvl,col:c2,ped:pd2,er:er2,wish:w2,nw:pv.wish?0:S.wish.length,priv:{col:pv.col?1:0,ped:pv.ped?1:0,wish:pv.wish?1:0},fv},updated_at:new Date().toISOString()};
+ const row={user_id:user,username:u,name:p.name||"",photo,data:{bn,bc,th,discoveryArtists:[...artists.keys()],discoveryGroups:[...groups.keys()],cardColor:profileColor(p.cardColor),frame:allowedFrame(p.frame,frameLevel(lvl,p.frameLevel),{creator:true,gom:true}),frameLevel:p.frameLevel,ig:socUrl(p.ig),tt:socUrl(p.tt),desc:p.desc||"",interestsVersion:1,favoriteGroups:cleanInterestList(p.favoriteGroups),biases:cleanInterestList(p.biases),gos:goVis(goMerge(p.gos,[...new Set(col.concat(ped).map(i=>i.go).filter(Boolean))])).map(g=>({id:g.id,n:g.n,ext:g.ext?1:0})),lvl,col:c2,ped:pd2,er:er2,wish:w2,nw:pv.wish?0:S.wish.length,priv:{col:pv.col?1:0,ped:pv.ped?1:0,wish:pv.wish?1:0},fv}};
+ const digest=await publicSnapshotDigest(row),key="mypoca-public-snapshot:"+user;
+ if(digest&&confirmedPublicSnapshot?.user===user&&confirmedPublicSnapshot.digest===digest)return;
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem(key)||"null")}catch(e){}
+ if(digest&&saved?.digest===digest){
+  const [remote]=await api("GET","perfiles?select=updated_at&user_id=eq."+encodeURIComponent(user));
+  if(remote?.updated_at&&Date.parse(remote.updated_at)===Date.parse(saved.stamp)){
+   confirmedPublicSnapshot={user,digest};
+   return;
+  }
+ }
+ if(user!==meId()||S.profile!==p||!p.pub)return;
+ row.updated_at=new Date().toISOString();
  try{await api("POST","perfiles?on_conflict=user_id",[row],{Prefer:"resolution=merge-duplicates,return=minimal"})}catch(e){if(/23505|duplicate/i.test(e.message))throw new Error("Ese @usuario ya está en uso. Elige otro en Editar perfil.");throw e}
+ if(digest){
+  confirmedPublicSnapshot={user,digest};
+  try{localStorage.setItem(key,JSON.stringify({digest,stamp:row.updated_at}))}catch(e){}
+ }
 }
 function schedPub(){if(auth&&S.profile&&S.profile.pub){clearTimeout(pbt);pbt=setTimeout(()=>pubPush().then(()=>{pubMsg="Publicado "+hora()}).catch(e=>toast(e.message)),4000)}}
 async function togglePub(){const p=S.profile=S.profile||{};
  if(p.pub){
   const user=meId();if(!user)return needLogin();
   p.pub=false;clearTimeout(pbt);
-  try{await api("DELETE","perfiles?user_id=eq."+encodeURIComponent(user))}
+  try{
+   await publicProfileWrite.catch(()=>{});
+   if(user!==meId()||S.profile!==p)return;
+   await api("DELETE","perfiles?user_id=eq."+encodeURIComponent(user));
+  }
   catch(e){p.pub=true;return alert("No se pudo ocultar el perfil. Intenta de nuevo.")}
   if(user!==meId()||S.profile!==p)return;
+  confirmedPublicSnapshot=null;
+  try{localStorage.removeItem("mypoca-public-snapshot:"+user)}catch(e){}
   save();pubMsg="";render();editTheme();return;
  }
  if(!auth)return alert("Primero inicia sesión (arriba, en Cuenta y nube).");
@@ -5111,7 +5152,7 @@ function paintPub(animatePane=false){
  if(publicProfilePane==="cards"&&sections.length){
   h+=`<div class="seg">${sections.map(([key,label])=>`<button class="${key===pubSrc?"on":""}" onclick="setPubS('${key}')">${label}</button>`).join("")}</div>`;
   if(!locked&&ready)h+=pieceTabs(pubTab,"setPublicBookKind",all,publicPieceKind)+pubChips();
-  const ER_=album?.eras||[],cell=(x,k)=>`<div onclick="pubItem(${k})">${gridPiecePhoto({img:x.i,imgBack:x.b})}${wl?wishlistCardName(x.n):""}</div>`;
+  const ER_=album?.eras||[],cell=(x,k)=>`<div onclick="pubItem(${k})">${gridPiecePhoto({img:x.thumb||x.i,imgBack:x.b})}${wl?wishlistCardName(x.n):""}</div>`;
   h+=locked?`<div class="empty">Este apartado está oculto en tu perfil público.</div>`:
    album?.state==="error"?'<div class="empty">No se pudo cargar este álbum. <button type="button" class="sec sm" onclick="retryPublicAlbum()">Reintentar</button></div>':
    !ready?'<div class="empty" role="status">Cargando álbum…</div>':list.length?ordG([...new Set(list.map(x=>x.g||"Sin grupo"))]).map(g=>{if(prod||g=="Sin grupo")return `<h2>${esc(g)}</h2><div class="mgrid${prod?" prod":pubTab==="postcard"?" postcard-grid":""}">${list.map((x,k)=>(x.g||"Sin grupo")==g?cell(x,k):"").join("")}</div>`;
@@ -5131,7 +5172,7 @@ function pubItem(k){const x=PUBL[k];if(!x)return;$("sheet").innerHTML='<div clas
 /* ===== Amigos, likes y notificaciones ===== */
 var PUBX={rel:null,likes:0,liked:false,busy:false},NF={req:[],likes:[],global:[],n:0},FT="list",FL=[];
 let globalNotifsRequest=0,notifsPending=null,lastNotifsCheck=0;
-const NOTIFS_REFRESH_MS=5*60*1000;
+const NOTIFS_REFRESH_MS=10*60*1000;
 const HEART='<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>';
 const meId=()=>auth&&auth.user?auth.user.id:null;
 const ago=ts=>{const s=(Date.now()-new Date(ts).getTime())/1000;return s<60?"ahora":s<3600?Math.floor(s/60)+" min":s<86400?Math.floor(s/3600)+" h":Math.floor(s/86400)+" d"};
@@ -5322,7 +5363,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.90",VK="mypoca-ver";
+const APP_VER="1.91",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -8160,6 +8201,27 @@ async function officialRenameValue(button){
 }
 
 let officialLibraryBusy=false,officialLibraryChecked=0,officialLibraryDeferred=false;
+let officialLibraryCheckpoint=null,officialLibraryRevisionAvailable=true;
+function officialLibraryRequest(item,user,slot){
+ return {slot,card_id:item.catalogId||null,source_front:item.catalogId?null:(officialOwnPhoto(item.img,user)||null),
+  catalog_front:item.catalogId?null:officialSavedFront(item),known:item.catalogFingerprint||null};
+}
+function officialLibrarySignature(saved,eras,user){
+ return JSON.stringify([
+  saved.map((item,slot)=>[item.id,officialLibraryRequest(item,user,slot)]),
+  eras.map(era=>[era.id,era.group,era.name,era.catalogOriginId,era.catalogFingerprint])
+ ]);
+}
+async function officialLibraryRevision(){
+ if(!officialLibraryRevisionAvailable)return null;
+ try{
+  const version=await api("GET","rpc/mypoca_catalog_sync_revision");
+  return typeof version==="string"?version:null;
+ }catch(e){
+  if(/PGRST202|42883/.test(e.message))officialLibraryRevisionAvailable=false;
+  return null;
+ }
+}
 function officialLibraryArtist(group,name,kind){
  if(!name)return "";
  let row=arList(group,kind).find(a=>officialMemberKey(a.name)===officialMemberKey(name));
@@ -8195,12 +8257,21 @@ async function officialSyncLibrary(force=false){
  officialLibraryChecked=Date.now();
  let changed=false;
  try{
+  let version=null,signature=null;
+  if(force)officialLibraryCheckpoint=null;
+  else{
+   version=await officialLibraryRevision();
+   if(user!==meId()||S!==state)return;
+   if($("modal").classList.contains("on")){officialLibraryDeferred=true;return}
+   if(version!==null){
+    signature=officialLibrarySignature(saved,eras,user);
+    const checked=officialLibraryCheckpoint;
+    if(checked?.user===user&&checked.version===version&&checked.signature===signature)return;
+   }
+  }
   for(let offset=0;offset<saved.length;offset+=100){
    const subset=saved.slice(offset,offset+100);
-   const pieces=subset.map((item,slot)=>({slot,card_id:item.catalogId||null,
-    source_front:item.catalogId?null:(officialOwnPhoto(item.img,user)||null),
-    catalog_front:item.catalogId?null:officialSavedFront(item),
-    known:item.catalogFingerprint||null}));
+   const pieces=subset.map((item,slot)=>officialLibraryRequest(item,user,slot));
    const updates=await api("POST","rpc/mypoca_catalog_library_updates",{pieces});
    if(user!==meId()||S!==state)return;
    if($("modal").classList.contains("on")){officialLibraryDeferred=true;return}
@@ -8229,6 +8300,7 @@ async function officialSyncLibrary(force=false){
    }
   }
   if(changed)officialConsolidatePersonalEras();
+  if(version!==null)officialLibraryCheckpoint={user,version,signature};
  }catch(e){}
  finally{
   officialLibraryBusy=false;
