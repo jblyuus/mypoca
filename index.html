@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-access="checking"><head><meta charset="utf-8">
+<html lang="es" data-access="open"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=164">
 <link rel="icon" type="image/x-icon" href="./favicon.ico?v=164">
@@ -766,9 +766,47 @@ h3{font-family:Outfit,system-ui,sans-serif;font-size:19px;font-weight:600;line-h
 .mu{line-height:1.45}
 .avb{background:var(--surface);border:1px solid var(--line);color:var(--tx);box-shadow:var(--depth);width:43px;height:43px}
 #v{padding-top:4px;scroll-margin-top:16px}
-#nav{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));width:auto;max-width:680px;border-radius:23px;padding:5px;gap:2px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);box-shadow:0 12px 36px #0003;backdrop-filter:blur(12px)}
-#nav button{min-width:0;border-radius:17px;min-height:53px;justify-content:center;color:var(--mu);font-size:clamp(9px,2.65vw,12px);line-height:1.25;cursor:pointer;padding-inline:2px}
-#nav button.on{color:var(--tx);background:var(--tint);box-shadow:none}
+#nav,#fab {
+ --glass-shine:var(--gb);
+ --glass-rim:color-mix(in srgb,var(--card) 66%,var(--tx));
+ --glass-sheen:linear-gradient(165deg,var(--glass-shine),transparent 42%,color-mix(in srgb,var(--ac) 16%,transparent));
+ background:var(--card);
+ -webkit-backdrop-filter:none;
+ backdrop-filter:none;
+ border:1px solid var(--glass-rim);
+ color:var(--tx);
+ box-shadow:0 10px 27px #07152532,inset 0 1px 0 var(--glass-shine),inset 0 -1px 0 #07152518;
+}
+#nav {
+ --nav-inset:5px;
+ left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));width:auto;max-width:680px;
+ border-radius:28px;padding:var(--nav-inset);gap:0;
+}
+#nav::before{
+ content:"";position:absolute;z-index:0;pointer-events:none;
+ top:var(--nav-inset);bottom:var(--nav-inset);left:var(--nav-inset);
+ width:calc((100% - 2 * var(--nav-inset)) / var(--nav-count,6));
+ border-radius:21px;
+ background:linear-gradient(159deg,var(--glass-shine),transparent 53%),color-mix(in srgb,var(--ac) 15%,var(--card));
+ box-shadow:inset 0 0 0 1px var(--glass-rim),0 2px 5px #07152524;
+ opacity:0;
+ transform:translateX(calc(var(--nav-index,0) * 100%));
+ transition:transform .38s cubic-bezier(.24,.84,.28,1),opacity .18s ease-out;
+}
+#nav[data-current]::before{opacity:1}
+#nav button{flex:1 1 0;min-width:0;border-radius:21px;min-height:53px;justify-content:center;color:var(--tx);font-size:clamp(9px,2.65vw,12px);line-height:1.25;cursor:pointer;padding-inline:2px}
+#nav button.on{background:transparent;font-weight:700}
+#nav button:focus-visible{outline-offset:-2px}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+ #nav,#fab{
+  background:var(--glass-sheen),color-mix(in srgb,var(--card) 76%,transparent);
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+  backdrop-filter:blur(16px) saturate(145%);
+ }
+}
+@media(prefers-reduced-transparency:reduce){
+ #nav,#fab{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
 #nav button svg{width:21px;height:21px;transition:transform .24s var(--ease-out)}
 #nav button.on svg{transform:translateY(-1px)}
 button.pri,.btn{background:var(--action);color:#fff;border-radius:13px;box-shadow:0 4px 12px color-mix(in srgb,var(--action) 18%,transparent)}
@@ -779,7 +817,8 @@ button:disabled{opacity:.55}
 button:active:not(:disabled){transform:scale(.98)}
 :where(button,input,textarea,select,a,summary,[contenteditable]):focus-visible{outline:2px solid var(--tx);outline-offset:3px}
 button.fab{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;font:400 27px/1 Outfit,system-ui,sans-serif;padding:0;right:max(16px,env(safe-area-inset-right));bottom:calc(87px + env(safe-area-inset-bottom,0px))}
-button.fab:active{transform:scale(.94)}
+#fab{border-radius:20px;font-size:29px;font-weight:600;transition:transform .22s var(--ease-out),box-shadow .22s ease-out}
+#fab:active{transform:scale(.91);box-shadow:0 3px 10px #0715252c,inset 0 1px 0 var(--glass-shine)}
 .card,.fs,.pe-section,.social-post,.news-article,.news-edit-block,.nrow,.global-notice-row,.poster-crop{border:1px solid var(--line);border-radius:18px;background:var(--surface)}
 .card{padding:clamp(13px,3.2vw,22px);box-shadow:var(--depth);backdrop-filter:none}
 .card>h3{margin-bottom:10px}
@@ -874,7 +913,6 @@ html:has(#modal.on){overflow-y:hidden}
 #v.in :is(.order-row,.kv){animation:content-enter .48s var(--ease-out) backwards;animation-delay:calc(min(var(--ri,0),6)*29ms)}
 #v.profile-pane-motion>.social-segments~*,#pubp>.profile-pane-motion>.social-segments~*{animation:content-enter .5s var(--ease-out) backwards}
 #social-results>.social-person:nth-of-type(-n+6),#social-results .social-discover-posts{animation:content-enter .5s var(--ease-out) backwards}
-#nav button.nav-arrive{animation:nav-arrive .52s var(--ease-out) backwards}
 #nav button.nav-arrive svg{animation:nav-icon .52s var(--ease-out) backwards}
 #nav button:active:not(:disabled),button.fab:active{transform:scale(.92)}
 .hub svg{animation:none;transition:transform .36s var(--ease-out)}
@@ -892,18 +930,13 @@ html:has(#modal.on){overflow-y:hidden}
  100%{opacity:1;translate:none;scale:1;rotate:0deg}
 }
 @keyframes content-enter{from{opacity:0;translate:0 18px}to{opacity:1;translate:none}}
-@keyframes nav-arrive{
- 0%{background-color:transparent}
- 45%{background-color:color-mix(in srgb,var(--ac) 22%,var(--surface))}
- 100%{background-color:var(--tint)}
-}
 @keyframes nav-icon{
  0%{transform:translateY(5px) scale(.8)}
  57%{transform:translateY(-5px) scale(1.18)}
  100%{transform:translateY(-1px)}
 }
 @media (hover:hover){
- #nav button:hover,.sec:hover,.avb:hover{background:var(--tint)}
+ #nav button:not(.on):hover,.sec:hover,.avb:hover{background:var(--tint)}
  .hub button:hover,.social-person:hover{transform:translateY(-2px);border-color:var(--ac)}
  .hub button:hover svg{transform:translateY(-3px) scale(1.08)}
 }
@@ -921,7 +954,8 @@ html:has(#modal.on){overflow-y:hidden}
 @media(min-width:900px){
  body{--rail-width:206px;--shell-width:1120px;padding-inline-start:var(--rail-width);padding-bottom:60px}
  .app-header{padding-top:38px}
- #nav{left:max(22px,calc((100vw - var(--shell-width)) / 2));right:auto;bottom:auto;top:calc(121px + env(safe-area-inset-top,0px));width:166px;display:grid;gap:5px;padding:8px;border-radius:22px}
+ #nav{left:max(22px,calc((100vw - var(--shell-width)) / 2));right:auto;bottom:auto;top:calc(121px + env(safe-area-inset-top,0px));width:166px;display:grid;grid-auto-rows:45px;gap:5px;--nav-inset:8px;border-radius:22px}
+ #nav::before{width:auto;right:var(--nav-inset);bottom:auto;height:45px;border-radius:15px;transform:translateY(calc(var(--nav-index,0) * 50px))}
  #nav button{flex-direction:row;justify-content:flex-start;gap:10px;min-height:45px;padding:8px 12px;font-size:14px}
  button.fab{right:max(22px,calc((100vw - var(--shell-width)) / 2));bottom:30px}
  #v[data-view="wish"] .grid:not(.prod):not(.postcard-grid),#v[data-view="book"] .grid:not(.prod):not(.postcard-grid){grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -929,7 +963,7 @@ html:has(#modal.on){overflow-y:hidden}
  .grid.postcard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){
- #modal,#modal.on #sheet,#v.in>*{animation:none!important;transition:none!important}
+ #modal,#modal.on #sheet,#v.in>*,#nav::before{animation:none!important;transition:none!important}
 }
 #maintenance[hidden]{display:none}
 html[data-access]:not([data-access="open"]) body{overflow:hidden}
@@ -939,7 +973,7 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .maintenance-icon{display:block;width:76px;height:76px;border-radius:24px;margin:0 auto 16px;box-shadow:0 9px 20px #0002}
 .maintenance-card h1{font-size:clamp(32px,7vw,47px)}
 .maintenance-card p{color:var(--mu);margin:12px 0 18px}
-.maintenance-card summary,.maintenance-retry{font-size:14px;color:var(--mu)}
+.maintenance-card summary{font-size:14px;color:var(--mu)}
 .maintenance-form{margin-top:14px;display:grid;gap:8px;text-align:left}
 .maintenance-form label{font-size:13px}
 .maintenance-form .pri{margin-top:6px}
@@ -948,9 +982,24 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .binder-titlebar,.binder-actions,.binder-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .binder-titlebar h3{margin:0;overflow-wrap:anywhere}
 .binder-actions{justify-content:flex-start;margin:12px 0}
-.binder-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;margin-top:12px}
-.binder-thumbnail{display:grid;gap:8px;text-align:left;color:var(--tx);font:inherit;background:var(--surface-soft);border:1px solid var(--line);border-radius:15px;padding:9px;overflow-wrap:anywhere}
-.binder-thumbnail::before{content:"";height:80px;background:var(--cover);border-radius:5px 12px 12px 5px;border-left:6px solid #0002;box-shadow:inset 0 0 0 3px #ffffff4d,2px 3px 5px #0002}
+.binder-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:14px;margin-top:16px}
+.binder-thumbnail,.binder-new{min-width:0;display:grid;align-content:start;gap:8px;text-align:left;color:var(--tx);font:inherit;background:var(--surface-soft);border:1px solid var(--line);border-radius:16px;padding:10px;overflow-wrap:anywhere}
+.binder-thumbnail:hover,.binder-new:hover{border-color:var(--ac)}
+.binder-thumb-cover{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(90deg,#0003,transparent 14%),var(--cover);border-radius:5px 13px 13px 5px;aspect-ratio:4/3;box-shadow:0 4px 8px #15263822}
+.binder-thumb-cover::after{content:"";position:absolute;inset:5px 5px 5px 10px;border:1px dashed #fffb;border-radius:3px 9px 9px 3px;pointer-events:none}
+.binder-thumb-caption{display:grid;gap:3px}
+.binder-thumb-caption small,.binder-new small{color:var(--mu)}
+.binder-new{place-content:center;text-align:center;min-height:147px;border-style:dashed;background:var(--tint)}
+.binder-new span{font-size:25px;line-height:1;color:var(--ac)}
+.binder-reader-head{display:grid;gap:10px;padding:0}
+.binder-reader-head h3{margin:0;text-align:center;overflow-wrap:anywhere}
+.binder-editor-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.binder-editor-tabs button{flex:1}
+.binder-editor-tabs button[aria-pressed=true]{background:var(--tint);border-color:var(--ac);color:var(--tx)}
+.binder-pocket-settings{margin:12px 0;padding:9px 12px;background:var(--surface-soft);border:1px solid var(--line);border-radius:12px}
+.binder-pocket-settings summary{cursor:pointer;font-weight:600}
+.binder-decor-gallery [data-decor-panel][hidden]{display:none}
+@media(max-width:500px){.binder-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
 .binder-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);max-width:350px;margin:13px auto;perspective:1300px;touch-action:pan-y}
 .binder-page{position:relative;min-width:0;aspect-ratio:3/4;isolation:isolate;overflow:hidden;box-sizing:border-box;border-radius:8px 17px 17px 8px}
 .binder-cover{background:var(--cover);box-shadow:inset 10px 0 14px -12px #000a,0 5px 14px #0003}
@@ -972,8 +1021,9 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .binder-label{top:5px;left:5px;color:#fff;background:#273f76;padding:3px 5px}
 .binder-label[data-label="WL"]{background:#872d61}
 .binder-stage .flip-control{width:23px;height:23px;bottom:3px;right:3px;font-size:14px}
-.binder-nav{justify-content:center;margin-top:12px}
-.binder-nav span{text-align:center;font-size:13px;color:var(--mu);min-width:115px}
+.binder-nav{display:grid;grid-template-columns:auto minmax(0,200px) auto;justify-content:center;gap:8px;margin-top:12px}
+.binder-nav select{min-width:0;text-overflow:ellipsis}
+.binder-nav button{min-height:38px}
 .binder-decor{position:absolute;z-index:2;left:var(--x);top:var(--y);width:var(--size);transform:translate(-50%,-50%) rotate(var(--rotation));display:grid;place-items:center;pointer-events:none;line-height:1;container-type:inline-size}
 .binder-decor img{display:block;max-width:100%;max-height:230px;object-fit:contain;pointer-events:none}
 .binder-inspector,.binder-gallery{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-soft)}
@@ -1089,13 +1139,11 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 <div id="pubp"></div>
 <dialog id="go-info" aria-labelledby="go-info-title"></dialog>
 <div id="modal" onclick="if(event.target==this)closeM()"><div id="sheet"></div></div>
-<section id="maintenance" aria-labelledby="maintenance-title">
+<section id="maintenance" aria-labelledby="maintenance-title" hidden>
  <div class="maintenance-card">
   <img class="maintenance-icon" src="data:image/png;base64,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" width="76" height="76" alt="">
   <h1 id="maintenance-title">mypoca está en mantenimiento</h1>
   <p>Estamos preparando mejoras para tus photocards. Gracias por esperar ♡</p>
-  <div id="maintenance-status" class="maintenance-status" role="status"></div>
-  <button type="button" class="sec sm maintenance-retry" id="maintenance-retry" onclick="checkMaintenance()" hidden>Volver a comprobar</button>
   <details id="maintenance-login">
    <summary>Acceso de creador</summary>
    <form class="maintenance-form" onsubmit="event.preventDefault();signInForMaintenance(this)">
@@ -1315,9 +1363,26 @@ function setG(k){gf=k<0?"":allG()[k];render()}
 function chips(){const g=allG();if(!g.length)return"";return `<div class="chips"><button class="${gf?"":"on"}" onclick="setG(-1)">Todos</button>${g.map((x,k)=>`<button class="${x==gf?"on":""}" onclick="setG(${k})">${esc(x)}</button>`).join("")}</div>`}
 function setSt(id,v){S.items.find(i=>i.id==id).status=v;save();if(v=="En casa"){const r=document.activeElement&&document.activeElement.closest?document.activeElement.closest(".row"):null,fin=()=>{render();toast("Movido a tu Colección")};if(r&&!RM()&&r.animate){r.style.overflow="hidden";r.animate([{opacity:1,transform:"none",maxHeight:r.offsetHeight+"px"},{opacity:0,transform:"translateX(48px)",maxHeight:"0px",paddingTop:"0px",paddingBottom:"0px"}],{duration:380,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"}).onfinish=fin}else fin()}}
 function setCh(k,f,v){S.boxes[k]=S.boxes[k]||{};S.boxes[k][f]=parseFloat(v)||0;save()}
+function paintMainNav(){
+ const nav=$("nav"),selected=TABS.findIndex(([key])=>key===tab);
+ if(!nav.childElementCount){
+  nav.style.setProperty("--nav-count",TABS.length);
+  nav.innerHTML=TABS.map(([key,icon,label])=>`<button type="button" onclick="go('${key}')">${icon}<span>${label}</span></button>`).join("");
+ }
+ if(nav.dataset.selection===String(selected))return;
+ nav.dataset.selection=String(selected);
+ nav.toggleAttribute("data-current",selected>=0);
+ if(selected>=0)nav.style.setProperty("--nav-index",selected);
+ Array.from(nav.children).forEach((button,index)=>{
+  const current=index===selected;
+  button.classList.toggle("on",current);
+  button.classList.toggle("nav-arrive",current);
+  if(current)button.setAttribute("aria-current","page");
+  else button.removeAttribute("aria-current");
+ });
+}
 function render(){afFix();
- const view=$("v"),tabChanged=view.dataset.view!==tab;
- $("nav").innerHTML=TABS.map(t=>`<button class="${t[0]===tab?(tabChanged?"on nav-arrive":"on"):""}"${t[0]==tab?' aria-current="page"':""} onclick="go('${t[0]}')">${t[1]}<span>${t[2]}</span></button>`).join("");
+ paintMainNav();
  $("ttl").textContent=tab=="perfil"?"Perfil":tab=="book"?"Collect Book":TABS.find(t=>t[0]==tab)[2];$("fab").style.display=(tab=="perfil"||tab=="social"||(tab=="book"&&!bsec))?"none":"";{const p=S.profile||{};$("av").innerHTML=p.photo?`<img src="${p.photo}">`:`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>`}
  let h="",hh="";
  if(tab=="social")h=socialTabHtml();
@@ -5007,7 +5072,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.71",VK="mypoca-ver";
+const APP_VER="1.74",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -5545,7 +5610,7 @@ function binderSleeveColor(value){
 }
 const BINDER_BUCKET="binder-stickers",BINDER_IMAGE_PREFIX="binder-sticker:";
 let binderId="",binderPage=0,binderEditing=false,binderSelected=-1,binderPointer=null;
-let binderPicker=null,binderStickerDraft=null,binderZoom=null;
+let binderPicker=null,binderStickerDraft=null,binderZoom=null,binderEditorPanel="layers";
 const binderImages=new Map();
 const binders=()=>Array.isArray(S.binders)?S.binders:(S.binders=[]);
 const currentBinder=()=>binders().find(binder=>binder.id===binderId);
@@ -5582,10 +5647,20 @@ function binderMoveReference(from,to){
 
 function openBinderShelf(){
  binderId="";
- openM(`<section class="binder-view">
+ const items=binders(),library=binderLibrary();
+ openM(`<section class="binder-view binder-shelf">
   <div class="binder-titlebar"><h3>Mis binders</h3><button class="sec sm" type="button" onclick="closeM()">Cerrar</button></div>
-  <div class="binder-actions"><button class="pri" type="button" onclick="editBinderDetails(true)">＋ Nuevo binder</button></div>
-  ${binders().length?`<div class="binder-list">${binders().map((b,i)=>`<button class="binder-thumbnail" type="button" onclick="openBinder(${i})" style="--cover:${binderHex(b.covers[0].color,"#cfe0fa")}"><b>${esc(b.name)}</b><span class="mu">${b.size} espacios por página · ${b.pages.length} ${b.pages.length===1?"página":"páginas"}</span></button>`).join("")}</div>`:'<div class="empty">Crea un binder para acomodar tus photocards.</div>'}
+  <div class="binder-list">
+   <button class="binder-new" type="button" onclick="editBinderDetails(true)"><span aria-hidden="true">＋</span><b>Nuevo binder</b><small>4 o 9 espacios por hoja</small></button>
+   ${items.map((binder,index)=>{
+    const count=binder.pages.reduce((sum,page)=>sum+Object.values(page.slots).filter(slot=>library.has(slot.ref)).length,0);
+    const cover=binder.covers[0];
+    return `<button class="binder-thumbnail" type="button" onclick="openBinder(${index})">
+     <div class="binder-thumb-cover" style="--cover:${binderHex(cover.color,"#cfe0fa")}">${cover.decor.filter(item=>item.kind!=="image").slice(-8).map((item,i)=>binderDecoration(item,i,false)).join("")}</div>
+     <span class="binder-thumb-caption"><b>${esc(binder.name)}</b><small>${count} de ${binder.pages.length*binder.size} espacios</small></span>
+    </button>`;
+   }).join("")}
+  </div>
  </section>`);
  $("sheet").scrollTop=0;
 }
@@ -5653,7 +5728,7 @@ function binderPageMarkup(binder,index,library){
   return `<div class="binder-pocket" style="--sleeve:${clear?"#ffffff55":sleeve}">
    ${entry?`<div class="binder-slot-media">${entry.item.img?entry.item.imgBack?twoSidedCard(entry.item.img,entry.item.imgBack,{swipe:false}):`<img src="${esc(entry.item.img)}" alt="${esc(entry.item.name)}" loading="lazy" decoding="async" draggable="false">`:`<div class="binder-no-photo">${esc(entry.item.name||"Sin foto")}</div>`}</div>
    ${entry.label?`<span class="binder-label" data-label="${entry.label}">${entry.label}</span>`:""}
-   <button type="button" class="binder-slot-edit" onclick="${picker}" aria-label="Editar espacio ${slot+1}: ${esc(entry.item.name)}">•••</button>`:
+   <button type="button" class="binder-slot-edit" onclick="${picker}" aria-label="Cambiar photocard o sleeve del espacio ${slot+1}: ${esc(entry.item.name)}">•••</button>`:
    `<button type="button" class="binder-empty-slot" onclick="${picker}" aria-label="Añadir photocard al espacio ${slot+1}">＋</button>`}
   </div>`;
  }).join("");
@@ -5689,6 +5764,7 @@ function binderDecoration(entry,index,editing){
  </div>`;
 }
 function focusBinderTransform(index){
+ binderEditorPanel="style";
  selectBinderDecor(index);
  $("binder-decor-size")?.focus();
 }
@@ -5697,9 +5773,9 @@ function showBinder(){
  const binder=currentBinder();
  if(!binder)return openBinderShelf();
  openM(`<section class="binder-view">
-  <div class="binder-titlebar"><button class="sec sm" type="button" onclick="openBinderShelf()">‹ Mis binders</button><h3>${esc(binder.name)}</h3><button class="sec sm" type="button" onclick="editBinderDetails(false)">Editar binder</button></div>
+  <header class="binder-reader-head"><div class="binder-titlebar"><button class="sec sm" type="button" onclick="openBinderShelf()">‹ Mis binders</button><button class="sec sm" type="button" onclick="editBinderDetails(false)">Configurar</button></div><h3>${esc(binder.name)}</h3></header>
   <div id="binder-stage" class="binder-stage" tabindex="0" aria-label="Páginas del binder" onkeydown="binderPageKey(event)" onpointerdown="binderPointerStart(event)" onpointermove="binderPointerMove(event)" onpointerup="binderPointerEnd(event)" onpointercancel="binderPointerEnd(event)"></div>
-  <div id="binder-nav" class="binder-nav"></div>
+  <div id="binder-nav" class="binder-nav" role="navigation" aria-label="Navegación del binder"></div>
   <div id="binder-tools"></div>
  </section>`);
  $("sheet").scrollTop=0;
@@ -5713,7 +5789,7 @@ function paintBinder(direction=0){
  binderPage=Math.min(binderPage,last);
  const visible=binderVisiblePages(binder),spread=binderPage>0&&binderZoom===null;
  const library=binderLibrary(),previous=stage.querySelector(":scope > .binder-page[data-page='0']");
- const opening=direction>0&&binderPage===1&&previous&&!RM()&&stage.animate;
+ const opening=spread&&direction>0&&binderPage===1&&previous&&!RM()&&stage.animate;
  const oldLeaf=direction&&!opening&&!RM()&&stage.animate?[...stage.querySelectorAll(":scope > [data-page]:not(.binder-turning)")].at(-1)?.cloneNode(true):null;
  stage.classList.toggle("spread",spread);
  stage.classList.toggle("zoomed",binderZoom!==null);
@@ -5730,7 +5806,7 @@ function paintBinder(direction=0){
   inside.classList.add("binder-covered");
   const animation=turn.animate([{transform:"rotateY(0deg)"},{transform:"rotateY(-180deg)"}],{duration:650,easing:"cubic-bezier(.45,.05,.25,1)",fill:"forwards"});
   animation.finished.catch(()=>{}).finally(()=>{turn.remove();inside.classList.remove("binder-covered")});
- }else if(oldLeaf){
+ }else if(oldLeaf&&binderZoom===null){
   oldLeaf.classList.add("binder-turning");
   oldLeaf.inert=true;
   oldLeaf.setAttribute("aria-hidden","true");
@@ -5741,10 +5817,26 @@ function paintBinder(direction=0){
  hydrateBinderImages(stage);
  const title=binderZoom!==null?binderPageName(binderZoom):visible.map(binderPageName).join(" · ");
  $("binder-nav").innerHTML=`<button class="sec sm" type="button" onclick="turnBinder(-1)" aria-label="Página anterior" ${binderPage===0?"disabled":""}>❮</button>
-  <span aria-live="polite">${title}</span>
+  <select aria-label="Ir a una página del binder" onchange="goToBinderPage(Number(this.value))">
+   ${Array.from({length:last+1},(_,index)=>`<option value="${index}" ${index===(binderZoom??binderPage)?"selected":""}>${binderPageName(index)}</option>`).join("")}
+  </select>
   <button class="sec sm" type="button" onclick="turnBinder(1)" aria-label="Página siguiente" ${binderPage===0||binderPage+1<last?"":"disabled"}>❯</button>`;
+ $("binder-nav").setAttribute("aria-label",title);
  paintBinderTools();
 }
+
+function goToBinderPage(index){
+ const binder=currentBinder();
+ if(!binder||!Number.isInteger(index)||index<0||index>binder.pages.length+1)return;
+ const spread=index===0?0:index%2?index:index-1;
+ const direction=Math.sign(spread-binderPage);
+ binderPage=spread;
+ binderZoom=index>0&&index%2===0?index:null;
+ binderEditing=false;
+ binderSelected=-1;
+ paintBinder(direction);
+}
+
 function binderPageName(index){
  return index===0?"Portada":index===1?"Interior de portada":`Página ${index-1}`;
 }
@@ -5787,11 +5879,15 @@ function paintBinderTools(){
  }
  const face=binder.covers[binderPage],entry=face.decor[binderSelected];
  tools.innerHTML=`${pageActions}<div class="binder-actions">
-  <button class="sec" type="button" onclick="toggleBinderEditing()">${binderEditing?"Terminar de decorar":binderPage===1?"Editar interior":"Editar portada"}</button>
+  <button class="sec" type="button" onclick="toggleBinderEditing()">${binderEditing?"Listo":binderPage===1?"Decorar interior":"Decorar portada"}</button>
   <button class="pri" type="button" onclick="openBinderDecorGallery()">＋ Agregar decoración</button>
  </div>
  ${binderEditing?`<div class="binder-inspector">
- ${binderLayers(face.decor)}
+ <div class="binder-editor-tabs" role="group" aria-label="Herramientas de decoración">
+  <button class="sec sm" type="button" aria-pressed="${binderEditorPanel==="layers"}" onclick="switchBinderEditorPanel('layers')">Capas${face.decor.length?` · ${face.decor.length}`:""}</button>
+  <button class="sec sm" type="button" aria-pressed="${binderEditorPanel==="style"}" onclick="switchBinderEditorPanel('style')">Apariencia</button>
+ </div>
+ ${binderEditorPanel==="layers"?(binderLayers(face.decor)||'<p class="mu">Agrega una decoración para ordenar sus capas.</p>'):`
  ${binderColorField("binder-cover-color","Color de la portada",face.color,BINDER_PASTELS,"setBinderCoverColor(this.value,true)")}
  ${entry?`<div class="binder-options">
   <label>Tamaño <input id="binder-decor-size" type="range" min="10" max="85" value="${binderNum(entry.size,27,10,85)}" oninput="updateBinderDecor('size',this.value,false)" onchange="updateBinderDecor('size',this.value,true)"></label>
@@ -5801,8 +5897,15 @@ function paintBinderTools(){
    ${binderBeadField("binder-edit-bead",entry.bead,"updateBinderDecor('bead',this.value,true)")}`:""}
   ${entry.kind==="image"?"":binderColorField("binder-decor-color",entry.kind==="text"?"Color de letra":"Color del sticker",entry.color,BINDER_INKS,"updateBinderDecor('color',this.value,true)")}
   <button class="sec sm" type="button" onclick="removeBinderDecor()">Quitar decoración</button>
- </div>`:'<div class="mu">Toca una decoración para seleccionarla. Arrastra la esquina ↗ para ajustar su tamaño y giro.</div>'}
+ </div>`:'<p class="mu">Selecciona una decoración para ajustar su tamaño, giro y color.</p>'}
+ `}
  </div>`:""}`;
+}
+
+function switchBinderEditorPanel(panel){
+ binderEditorPanel=panel;
+ paintBinderTools();
+ $("binder-tools").querySelector('.binder-editor-tabs [aria-pressed="true"]')?.focus({preventScroll:true});
 }
 
 function toggleBinderEditing(){
@@ -5840,7 +5943,7 @@ function binderLayerName(entry){
 
 function binderLayers(decor){
  if(!decor.length)return "";
- return `<div><b>Capas</b>
+ return `<div>
   <div class="binder-layer-list" role="group" aria-label="Capas, de delante hacia atrás">
    ${decor.map((entry,index)=>`<button type="button" class="sec sm" aria-pressed="${index===binderSelected}" onclick="selectBinderDecor(${index})">${esc(binderLayerName(entry))} · ${index+1}</button>`).reverse().join("")}
   </div>
@@ -6045,8 +6148,8 @@ function openBinderPicker(pageIndex,slot){
  const saved=page.slots[slot];
  openM(`<section class="binder-view">
   <div class="binder-titlebar"><h3>Espacio ${slot+1} · página ${pageIndex+1}</h3><button class="sec sm" type="button" onclick="showBinder()">Volver</button></div>
-  <div class="binder-options">
-   ${binderSleeveField(saved?.sleeve,true)}
+  <details class="binder-pocket-settings"><summary>Color del sleeve</summary>${binderSleeveField(saved?.sleeve,true)}</details>
+  <div class="binder-actions">
    ${saved?.ref?'<button class="sec sm" type="button" onclick="chooseBinderCard(-1)">Vaciar espacio</button>':""}
   </div>
   <label for="binder-search">Buscar por nombre, grupo o artista</label><input id="binder-search" type="search" oninput="paintBinderPicker(true)">
@@ -6109,6 +6212,17 @@ function paintBinderStickerFamily(family){
  container.innerHTML=shapes.map(([shape,label])=>`<button class="sec" type="button" aria-label="${label} · ${title}" onclick="addBinderShape('${family}','${shape}')">${binderStickerArt(family,shape)}</button>`).join("");
 }
 
+function selectBinderDecorationTab(tab){
+ const gallery=$("sheet").querySelector(".binder-decor-gallery");
+ if(!gallery)return;
+ gallery.querySelectorAll("[data-decor-tab]").forEach(button=>{
+  button.setAttribute("aria-pressed",String(button.dataset.decorTab===tab));
+ });
+ gallery.querySelectorAll("[data-decor-panel]").forEach(panel=>{
+  panel.hidden=panel.dataset.decorPanel!==tab;
+ });
+}
+
 function openBinderDecorGallery(){
  if(!currentBinder()?.covers[binderPage])return;
  binderStickerDraft=null;
@@ -6116,17 +6230,20 @@ function openBinderDecorGallery(){
  for(const animation of sheet.getAnimations?.()||[])animation.cancel();
  openM(`<section class="binder-view binder-decor-gallery">
   <div class="binder-titlebar"><h3>Agregar decoración</h3><button class="sec sm" type="button" onclick="showBinder()">Volver</button></div>
-  <div class="binder-gallery"><b>Stickers</b>
+  <div class="binder-editor-tabs" role="group" aria-label="Tipo de decoración">
+   ${[["stickers","Stickers"],["text","Texto"],["photo","Imagen"]].map(([tab,label])=>`<button class="sec sm" type="button" data-decor-tab="${tab}" aria-pressed="${tab==="stickers"}" onclick="selectBinderDecorationTab(this.dataset.decorTab)">${label}</button>`).join("")}
+  </div>
+  <div class="binder-gallery" data-decor-panel="stickers">
    <label for="binder-sticker-family">Estilo</label><select id="binder-sticker-family" onchange="paintBinderStickerFamily(this.value)">${Object.entries(BINDER_STICKERS).map(([family,[title]])=>`<option value="${family}">${title}</option>`).join("")}</select>
    ${binderColorField("binder-sticker-color","Color del sticker","#e8ddfa",BINDER_INKS,"previewBinderStickerColor(this)")}
    <div id="binder-sticker-sets" class="binder-shapes" style="color:#e8ddfa" role="group" aria-label="Stickers del estilo seleccionado"></div>
   </div>
-  <form class="binder-gallery" onsubmit="event.preventDefault();addBinderText()">
+  <form class="binder-gallery" data-decor-panel="text" hidden onsubmit="event.preventDefault();addBinderText()">
    <label for="binder-sticker-text">Letras de cuentas</label><input id="binder-sticker-text" maxlength="45" placeholder="Ej. KARINA ♥" required>
    <div class="binder-options">${binderBeadField("binder-sticker-bead")}${binderColorField("binder-text-color","Color de letra","#202020",BINDER_INKS)}</div>
    <button class="sec" type="submit">Agregar texto</button>
   </form>
-  <div class="binder-gallery"><label for="binder-image-file">Imagen de tu galería</label><input id="binder-image-file" type="file" accept="image/*" onchange="previewBinderSticker(this)">
+  <div class="binder-gallery" data-decor-panel="photo" hidden><label for="binder-image-file">Imagen de tu galería</label><input id="binder-image-file" type="file" accept="image/*" onchange="previewBinderSticker(this)">
    <img class="binder-preview" id="binder-image-preview" hidden alt="Vista previa de la decoración">
    <div id="binder-image-actions" hidden>
     <div class="binder-actions"><button class="sec sm" type="button" onclick="previewBinderCutout(true)">Quitar fondo liso</button><button class="sec sm" type="button" onclick="previewBinderCutout(false)">Usar original</button>
@@ -6144,6 +6261,7 @@ function addBinderDecoration(entry){
  if(!face)return;
  face.decor.push({x:50,y:50,size:entry.kind==="text"?46:27,rotation:0,...entry});
  binderSelected=face.decor.length-1;
+ binderEditorPanel="style";
  binderEditing=true;
  binderZoom=binderPage;
  save(false,false);
@@ -6256,7 +6374,7 @@ function hydrateBinderImages(stage){
  });
 }
 
-let maintenanceActive=true,maintenanceRequest=null,maintenanceLastCheck=0;
+let maintenanceActive=false,maintenanceRequest=null,maintenanceLastCheck=0;
 
 function appAccessOpen(){return document.documentElement.dataset.access==="open"}
 
@@ -6276,7 +6394,7 @@ function setMaintenanceAccess(open){
 
 async function readMaintenance(accessToken){
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),8000);
+ const timeout=setTimeout(()=>controller.abort(),4500);
  try{
   const headers={apikey:KEYP};
   if(accessToken)headers.Authorization="Bearer "+accessToken;
@@ -6310,30 +6428,42 @@ function startAvailableApp(){
  setTimeout(stripGifs,600);
 }
 
+async function readPublicAvailability(){
+ try{return await readMaintenance()}
+ catch(error){
+  // Confirm the public API is open if the status endpoint is unavailable.
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),3500);
+  try{
+   const response=await fetch(SB+"/rest/v1/mypoca_public_profile_summary?select=user_id&limit=0",{
+    headers:{apikey:KEYP},cache:"no-store",signal:controller.signal
+   });
+   if(response.ok)return {active:false,creator:false};
+   if(response.status===503&&(await response.json().catch(()=>null))?.message==="mypoca_maintenance"){
+    return {active:true,creator:false};
+   }
+   throw error;
+  }finally{clearTimeout(timeout)}
+ }
+}
+
 async function checkMaintenance(){
  if(maintenanceRequest)return maintenanceRequest;
  maintenanceLastCheck=Date.now();
- const status=$("maintenance-status"),retry=$("maintenance-retry");
- if(!appAccessOpen())status.textContent="Comprobando disponibilidad…";
- retry.hidden=true;
  maintenanceRequest=(async()=>{
   try{
-   let state;
-   if(auth){
+   let state=await readPublicAvailability();
+   if(state.active&&auth){
     try{await ensureTok();state=await readMaintenance(auth.access_token)}
-    catch(e){state=await readMaintenance()}
-   }else state=await readMaintenance();
+    catch(e){}
+   }
    const previouslyOpen=appAccessOpen();
    maintenanceActive=state.active;
-   setMaintenanceAccess(!state.active||state.creator);
-   status.textContent="";
-   if(appAccessOpen()&&!previouslyOpen)startAvailableApp();
+   const open=!state.active||state.creator;
+   if(open!==previouslyOpen)setMaintenanceAccess(open);
+   if(open&&!previouslyOpen)startAvailableApp();
   }catch(e){
-   if(!appAccessOpen()){
-    setMaintenanceAccess(false);
-    status.textContent="Por ahora no pudimos comprobar el acceso. Intenta de nuevo.";
-    retry.hidden=false;
-   }
+   // A connection failure does not change the last known access state.
   }finally{maintenanceRequest=null}
  })();
  return maintenanceRequest;
@@ -6370,7 +6500,7 @@ async function signInForMaintenance(form){
  finally{button.disabled=false;$("maintenance-password").value=""}
 }
 
-applyTheme();
+startAvailableApp();
 initPasswordRecovery();
 checkMaintenance();
 document.addEventListener("visibilitychange",()=>{
