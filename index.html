@@ -1205,9 +1205,21 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .official-existing img{width:45px;height:65px;object-fit:contain}
 @media(max-width:360px){.official-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.official-entry{padding:12px}}
 .official-group-mark{position:relative}
-.official-group-mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.official-group-mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.official-catalog[data-route="groups"] .official-groups{grid-template-columns:minmax(0,1fr);gap:14px}
+.official-catalog[data-route="groups"] .official-group-mark{aspect-ratio:4/3}
+@media(min-width:660px){
+ .official-catalog[data-route="groups"] .official-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.official-meta-panel{min-width:0;margin:0;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.official-meta-panel legend{font-weight:600;padding:0 5px}
+.official-meta-panel [data-official-options],.official-meta-panel details{display:grid;gap:8px}
+.official-meta-panel details{margin-top:10px}
+.official-meta-panel details[hidden]{display:none}
+.official-meta-panel details .official-field{margin-top:8px}
+.official-meta-panel details>button{margin-top:8px}
 .official-member-tile .official-group-mark{aspect-ratio:4/5}
-.official-info-cover{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:11px;margin:5px 0 9px}
+.official-info-cover{display:block;width:100%;max-height:400px;object-fit:contain;border-radius:11px;margin:5px 0 9px}
 .official-member-photos{display:grid;gap:8px}
 .official-member-photos:empty{display:none}
 .official-photo-editor{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;
@@ -1623,10 +1635,10 @@ const hd=(n,c)=>`<div style="display:flex;align-items:center;gap:8px"><h3 style=
 const kv=(a,b)=>b?`<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`:"";
 const pic=i=>i.imgBack&&i.img?`<div class="card-detail-photo">${twoSidedCard(i.img,i.imgBack)}</div>`:i.img?`<img src="${i.img}" style="display:block;margin:10px auto;max-height:${i.type==="Postcard"||i.kind==="postcard"?350:210}px;max-width:${i.type==="Postcard"||i.kind==="postcard"?100:62}%;object-fit:contain;border-radius:12px">`:"";
 function view(id){if(dragBlock)return;const i=S.items.find(x=>x.id==id);if(!i)return;
- $("sheet").innerHTML='<div class="vw">'+hd(i.name,`edit('${i.id}')`)+pic(i)+((i.tags||[]).length?`<div class="ctags" style="margin:2px 0 10px">${i.tags.map(g=>`<span class="ctag" style="${tcol(g)};font-size:12px;padding:3px 10px">${esc(g)}</span>`).join("")}</div>`:"")+kv("GO",i.go)+kv("Grupo",i.grupo)+kv("Artista",arName(i.artist))+kv("Unit",arName(i.unit))+kv("Era",eraNm(i.era))+kv("Tipo",i.type)+kv("Tipo de pedido",i.country)+kv("Caja",(i.country=="México"||i.country=="Pocamarket")?"Sin caja (directo a casa)":i.box?"Caja "+i.box:"Sin asignar")+kv("Estado",i.status)+kv("Precio",i.price?money(i.price):"")+(i.det?`<div class="mu" style="margin-top:8px;white-space:pre-wrap">${esc(i.det)}</div>`:"")+`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="sec" onclick="closeV()">Cerrar</button>${i.img?`<button class="sec" onclick="buscarId('${i.id}',false)">Buscar origen</button>`:""}</div><div id="bres" class="mu" style="margin-top:8px"></div></div>`;
+ $("sheet").innerHTML='<div class="vw">'+hd(i.name,`edit('${i.id}')`)+pic(i)+((i.tags||[]).length?`<div class="ctags" style="margin:2px 0 10px">${i.tags.map(g=>`<span class="ctag" style="${tcol(g)};font-size:12px;padding:3px 10px">${esc(g)}</span>`).join("")}</div>`:"")+kv("GO",i.go)+kv("Grupo",i.grupo)+kv("Artista",arName(i.artist))+kv("Unit",arName(i.unit))+kv("Era",eraNm(i.era))+kv("Tipo",i.type)+kv("Versión",i.catalogVersion)+kv("Tipo de pedido",i.country)+kv("Caja",(i.country=="México"||i.country=="Pocamarket")?"Sin caja (directo a casa)":i.box?"Caja "+i.box:"Sin asignar")+kv("Estado",i.status)+kv("Precio",i.price?money(i.price):"")+(i.det?`<div class="mu" style="margin-top:8px;white-space:pre-wrap">${esc(i.det)}</div>`:"")+`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="sec" onclick="closeV()">Cerrar</button>${i.img?`<button class="sec" onclick="buscarId('${i.id}',false)">Buscar origen</button>`:""}</div><div id="bres" class="mu" style="margin-top:8px"></div></div>`;
  $("modal").classList.add("on")}
 function viewW(id){if(dragBlock)return;const i=S.wish.find(x=>x.id==id);if(!i)return;
- $("sheet").innerHTML='<div class="vw">'+hd(i.name,`editW('${i.id}')`)+pic(i)+kv("Grupo",i.grupo)+kv("Artista",arName(i.artist))+kv("Unit",arName(i.unit))+kv("Era",eraNm(i.era))+kv("GO",i.go)+kv("Tags",(i.tags||[]).join(" · "))+(i.det?`<div class="mu" style="margin-top:8px;white-space:pre-wrap">${esc(i.det)}</div>`:"")+`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="sec" onclick="closeV()">Cerrar</button>${i.img?`<button class="sec" onclick="buscarId('${i.id}',true)">Buscar origen</button>`:""}</div><div id="bres" class="mu" style="margin-top:8px"></div></div>`;
+ $("sheet").innerHTML='<div class="vw">'+hd(i.name,`editW('${i.id}')`)+pic(i)+kv("Grupo",i.grupo)+kv("Artista",arName(i.artist))+kv("Unit",arName(i.unit))+kv("Era",eraNm(i.era))+kv("Versión",i.catalogVersion)+kv("GO",i.go)+kv("Tags",(i.tags||[]).join(" · "))+(i.det?`<div class="mu" style="margin-top:8px;white-space:pre-wrap">${esc(i.det)}</div>`:"")+`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="sec" onclick="closeV()">Cerrar</button>${i.img?`<button class="sec" onclick="buscarId('${i.id}',true)">Buscar origen</button>`:""}</div><div id="bres" class="mu" style="margin-top:8px"></div></div>`;
  $("modal").classList.add("on")}
 const KN={mx:"Envío a México",adu:"Aduana",nac:"Envío nacional",ka:"Envío doméstico KA"},STAGES=["Preparando","Recolectado","En tránsito","En reparto","Entregado"];
 const CARR={"Estafeta":0,"DHL":g=>`https://www.dhl.com/mx-es/home/tracking.html?tracking-id=${g}`,"FedEx":g=>`https://www.fedex.com/fedextrack/?trknbr=${g}`,"UPS":g=>`https://www.ups.com/track?tracknum=${g}`,"Redpack":0,"Correos de México":0,"Paquetexpress":0,"J&T Express":0,"99minutos":0,"Otra":0};
@@ -2342,7 +2354,7 @@ async function syncNow(manual){if(!auth)return;try{syncMsg="Sincronizando…";
   else if(ct>ls&&ct!=lt)adopt(cd);
   else if(lc){S._ts=lt||Date.now();save(true);await push()}}
  if(remoteVersion&&row&&(+localStorage.getItem("pedidos-lastsync")||0)===(row.data&&row.data._ts||0)&&localStorage.getItem(cloudKey)!==remoteVersion)localStorage.setItem(cloudKey,remoteVersion);
- syncMsg="Sincronizado "+hora();imgSched();scheduleCatalogIndex()}catch(e){syncMsg="Error al sincronizar: "+String(e&&e.message||e).slice(0,160);if(manual)alert("No se pudo sincronizar: "+e.message)}}
+ syncMsg="Sincronizado "+hora();imgSched();scheduleCatalogIndex()}catch(e){syncMsg="Error al sincronizar: "+String(e&&e.message||e).slice(0,160);if(manual)alert("No se pudo sincronizar: "+e.message)}finally{if(manual)officialSyncLibrary(true)}}
 async function doLogin(signup){const e=$("a_e").value.trim(),p=$("a_p").value;if(!e||p.length<6)return alert("Escribe tu correo y una contraseña de al menos 6 caracteres");
  try{const j=signup?await authCall("signup",{email:e,password:p}):await authCall("token?grant_type=password",{email:e,password:p});if(!j.access_token){alert("Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión.");return}setAuth(j);await syncNow(true);render();editTheme()}catch(err){alert("No se pudo: "+err.message)}}
 const RM=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -3914,7 +3926,7 @@ function okW(share=false){if(!officialContributionAllowed(share))return;
  finishPieceSave(item,"wish",created,share);
 }
 function delW(){if(confirm("¿Borrar de la wishlist?")){S.wish=S.wish.filter(i=>i!==cur);save();closeM();render()}}
-function toItem(){const id=String(Date.now());S.items.push({id,name:cur.name,grupo:cur.grupo,artist:cur.artist||"",unit:cur.unit||"",era:cur.era||"",go:cur.go||"",tags:[...(cur.tags||[])],type:wishlistPieceType(cur),det:cur.det,country:"Corea",box:"",status:"Pendiente",price:0,img:cur.img,imgBack:cur.imgBack||""});binderMoveReference("wish:"+cur.id,"order:"+id);officialMoveOutbox(cur.id,id);S.wish=S.wish.filter(i=>i!==cur);save();closeM();go("sin")}
+function toItem(){const id=String(Date.now());S.items.push({id,name:cur.name,grupo:cur.grupo,artist:cur.artist||"",unit:cur.unit||"",era:cur.era||"",go:cur.go||"",tags:[...(cur.tags||[])],type:wishlistPieceType(cur),det:cur.det,country:"Corea",box:"",status:"Pendiente",price:0,img:cur.img,imgBack:cur.imgBack||""});if(cur.catalogId)Object.assign(S.items.at(-1),{catalogId:cur.catalogId,catalogFingerprint:cur.catalogFingerprint,catalogVersion:cur.catalogVersion});binderMoveReference("wish:"+cur.id,"order:"+id);officialMoveOutbox(cur.id,id);S.wish=S.wish.filter(i=>i!==cur);save();closeM();go("sin")}
 
 /* ===== Artistas y units (cada uno pertenece a UN solo grupo) ===== */
 function AR(){return S.artists=S.artists||[]}
@@ -4291,7 +4303,7 @@ function okCol(share=false){if(!officialContributionAllowed(share))return;if(!im
  finishPieceSave(item,"col",created,share)}
 function delCol(){if(confirm("¿Borrar de tu colección?")){S.col=S.col.filter(i=>i!==cur);S.corder=(S.corder||[]).filter(x=>x!=cur.id);save();closeM();render()}}
 function viewC(id){if(dragBlock)return;const i=S.col.find(x=>x.id==id);if(!i)return;
- $("sheet").innerHTML='<div class="vw">'+hd(i.type==="Postcard"?"Postcard":i.type==="PC"?"Photocard":"Artículo",`editCol('${i.id}')`)+pic(i)+((i.tags||[]).length?`<div class="ctags" style="margin:2px 0 10px">${i.tags.map(g=>`<span class="ctag" style="${tcol(g)};font-size:12px;padding:3px 10px">${esc(g)}</span>`).join("")}</div>`:"")+kv("Nombre",i.name)+kv("GO",i.go)+kv("Grupo",i.grupo)+kv("Artista",arName(i.artist))+kv("Unit",arName(i.unit))+kv("Era",eraNm(i.era))+kv("Precio",i.price?money(i.price):"")+`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="sec" onclick="closeV()">Cerrar</button>${i.img?`<button class="sec" onclick="buscarId('${i.id}',false)">Buscar origen</button>`:""}</div><div id="bres" class="mu" style="margin-top:8px"></div></div>`;
+ $("sheet").innerHTML='<div class="vw">'+hd(i.type==="Postcard"?"Postcard":i.type==="PC"?"Photocard":"Artículo",`editCol('${i.id}')`)+pic(i)+((i.tags||[]).length?`<div class="ctags" style="margin:2px 0 10px">${i.tags.map(g=>`<span class="ctag" style="${tcol(g)};font-size:12px;padding:3px 10px">${esc(g)}</span>`).join("")}</div>`:"")+kv("Nombre",i.name)+kv("GO",i.go)+kv("Grupo",i.grupo)+kv("Artista",arName(i.artist))+kv("Unit",arName(i.unit))+kv("Era",eraNm(i.era))+kv("Versión",i.catalogVersion)+kv("Precio",i.price?money(i.price):"")+`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="sec" onclick="closeV()">Cerrar</button>${i.img?`<button class="sec" onclick="buscarId('${i.id}',false)">Buscar origen</button>`:""}</div><div id="bres" class="mu" style="margin-top:8px"></div></div>`;
  $("modal").classList.add("on")}
 let camS=null,camFace="environment",camShot=null,camKind="pc",camRatio=55/85;
 const CI={x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',flip:'<svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2M20 4v4h-4M4 20v-4h4"/></svg>',gal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg>'};
@@ -5163,6 +5175,7 @@ var _sg=setG;setG=function(k){anim=true;_sg(k)};
   lastH=h}).observe(SH,{childList:true});
  var _c=closeM;closeM=function(){
   officialImport=null;
+  if(officialLibraryDeferred)setTimeout(()=>officialSyncLibrary(true),350);
   if(M.classList.contains("closing")){clearTimeout(cmT);M.classList.remove("closing");return _c()}
   if(RM()||!M.classList.contains("on"))return _c();
   retBook=0;if(bkDirty){bkDirty=false;render()}
@@ -5184,7 +5197,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.78",VK="mypoca-ver";
+const APP_VER="1.79",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -6525,12 +6538,13 @@ function startAvailableApp(){
  if(needWelcome())showWelcome();
  if(auth){
   const user=auth.user.id;
-  syncNow(false).then(()=>{
+  syncNow(false).then(async()=>{
    if(!appAccessOpen()||meId()!==user)return;
    render();
    loadMyTags();
    officialScheduleOutbox();
-   if(S.profile?.pub)pubPush().then(()=>{pubMsg="Publicado "+hora()}).catch(()=>{});
+   await officialSyncLibrary();
+   if(meId()===user&&S.profile?.pub)pubPush().then(()=>{pubMsg="Publicado "+hora()}).catch(()=>{});
   });
   loadNotifs();
  }
@@ -6877,7 +6891,7 @@ function officialAdd(section){
   era:era?.id||refs.era.id,tags:card.tags,type:"PC",img:front,imgBack:officialPhoto(card.back),
   country:"Corea",box:"",status:"Pendiente",price:"",det:""
  };
- const draft={group:groupName,refs,catalogId:card.id};
+ const draft={group:groupName,refs,catalogId:card.id,version:card.version};
  if(section==="ped")edit(null,piece,draft);
  else editCol(null,piece,draft);
 }
@@ -6894,7 +6908,7 @@ function officialImportFinish(piece){
  if(refs.artist?.id===piece.artist)AR().push(refs.artist);
  if(refs.unit?.id===piece.unit)AR().push(refs.unit);
  if(refs.era?.id===piece.era)ER().push(refs.era);
- piece.catalogId=catalogId;
+ Object.assign(piece,{catalogId,catalogVersion:officialImport.version});
 }
 function officialChoose(node,location){
  const search=catalogKey(location.search);
@@ -7011,6 +7025,13 @@ function officialSend(event){
   if(!fields.name||!fields.group_name)throw new Error("Elige un nombre y un grupo para el aporte.");
   // Conserva la misma clave al reintentar. No duplica el aporte si se pierde la respuesta.
   const id=form.dataset.submission||=crypto.randomUUID();
+  const source=officialOwnPhoto(piece.img,user),back=hasBack?officialOwnPhoto(piece.imgBack,user):null;
+  if(source&&(!hasBack||back)){
+   const ids=await api("POST","rpc/mypoca_catalog_submit_saved",{batch:[{...fields,id,source_front:source,source_back:back}]});
+   if(!ids?.includes(id))throw new Error("No se confirmó el aporte.");
+   if(form.isConnected){officialBack();toast("Photocard enviada a revisión.")}
+   return;
+  }
   const base=user+"/"+id+"/";
   const params={select:"id",id:"eq."+id,limit:1};
   const [saved]=await officialRead("submissions",params,true);
@@ -7137,7 +7158,8 @@ async function officialEditor(node,location,live){
  <label class="official-field">Subir otra imagen<input type="file" accept="image/*" name="${side}" onchange="officialSelectFile(this)"></label>
  ${side==="back"?'<label class="official-check"><input type="checkbox" name="remove_back"> Quitar reverso</label>':""}</div>`).join("")}</div>
  ${officialInput("Nombre","name",source.name,120)}
- ${officialInput("Grupo","group",group,60)}
+ <label class="official-field">Grupo<input name="group" maxlength="60" value="${esc(group)}" onchange="officialLoadMeta(this.form)"></label>
+ ${officialMetaPanel()}
  ${officialInput("Miembro","member",source.member,60)}
  ${officialInput("Unit","unit",source.unit,60)}
  <label class="official-field">Categoría<select name="kind">${Object.entries(officialOriginLabels).map(([key,label])=>
@@ -7151,7 +7173,8 @@ async function officialEditor(node,location,live){
  <div class="official-actions"><button type="submit" class="pri">${card?"Guardar cambios":"Guardar ficha aprobada"}</button>
  ${submission?officialLink("Rechazar","officialResolve()"):""}</div>
  <p class="mu" data-form-status role="status"></p></form>`;
- await Promise.all(["front","back"].map(side=>officialPreview(node,side,live)));
+ const form=node.querySelector("form.official-form");
+ await Promise.all([officialLoadMeta(form),...["front","back"].map(side=>officialPreview(node,side,live))]);
 }
 function officialSubmissionPath(row,side){return row.author_id+"/"+row.id+"/"+side+".jpg"}
 async function officialSubmissionImage(row,side){
@@ -7322,6 +7345,7 @@ function officialSaveCard(event){
   officialInvalidate();
   if(form.isConnected){officialOpen(location.back);toast(target.published?"Ficha guardada.":"Ficha guardada. Publica el grupo cuando esté listo.")}
   if(submission)await officialCleanupAport(submission);
+  officialSyncLibrary(true);
  });
 }
 
@@ -7519,6 +7543,163 @@ function officialInventoryError(error){
   return "Supabase bloqueó la consulta por el mantenimiento.";
  return officialError(error);
 }
+
+const officialMetaFields={member:"Miembro",origin:"Era u origen",tag:"Tag"};
+function officialMetaPanel(){
+ return `<fieldset class="official-meta-panel"><legend>Datos que ya existen en el catálogo</legend>
+  <div data-official-options><p class="mu">Elige un grupo para ver sus miembros, eras y tags.</p></div>
+  <details data-official-rename hidden><summary>Renombrar un dato en todo el grupo</summary>
+   <label class="official-field">Qué quieres renombrar<select name="rename_field" onchange="officialRenameChoices(this.form)">
+    <option value="member">Miembro</option><option value="origin">Era u origen</option><option value="tag">Tag</option>
+   </select></label>
+   <label class="official-field">Nombre actual<select name="rename_previous"></select></label>
+   <label class="official-field">Nombre nuevo<input name="rename_replacement" maxlength="100"></label>
+   <button type="button" class="sec sm" onclick="officialRenameValue(this)">Renombrar en todo el grupo</button>
+   <p class="mu" data-rename-status role="status"></p>
+  </details></fieldset>`;
+}
+function officialOption(value,label){return `<option value="${esc(value)}">${esc(label)}</option>`}
+function officialMetaChoices(form){
+ const panel=form.querySelector("[data-official-options]"),meta=form.catalogMetadata;
+ if(!meta){
+  panel.innerHTML='<p class="mu">Elige un grupo del catálogo para reutilizar sus datos.</p>';
+  form.querySelector("[data-official-rename]").hidden=true;
+  return;
+ }
+ const kinds=officialOriginLabels;
+ const choices={
+  member:meta.members.map(name=>officialOption(name,name)),
+  origin:meta.origins.map(origin=>officialOption(origin.id,origin.name+" · "+kinds[origin.kind])),
+  tag:meta.tags.map(tag=>officialOption(tag,tag))
+ };
+ panel.innerHTML=Object.entries(officialMetaFields).map(([field,label])=>choices[field].length?
+   `<label class="official-field">${label} existente<select aria-label="${label} existente" data-meta-field="${field}" onchange="officialChooseMeta(this)">
+    <option value="">${field==="tag"?"Añadir un tag":"Seleccionar"}</option>${choices[field].join("")}</select></label>`:"").join("")
+  ||'<p class="mu">El grupo todavía no tiene datos para reutilizar.</p>';
+ form.querySelector("[data-official-rename]").hidden=Object.values(choices).every(entries=>!entries.length);
+ form.catalogChoices=choices;
+ officialRenameChoices(form);
+}
+async function officialLoadMeta(form){
+ const panel=form.querySelector("[data-official-options]"),name=form.elements.group.value.trim();
+ const request=form.metaRequest=Symbol();
+ const current=()=>form.isConnected&&form.metaRequest===request;
+ form.catalogMetadata=null;
+ officialMetaChoices(form);
+ if(!name)return;
+ panel.innerHTML='<p class="mu">Buscando datos del grupo…</p>';
+ try{
+  const record=await officialFindGroup(name);
+  if(!current())return;
+  if(!record){officialMetaChoices(form);return}
+  const [group,origins,tags]=await Promise.all([
+   officialOne("groups",record.id,"id,members"),
+   officialRead("origins",{select:"id,name,kind",group_id:"eq."+record.id,order:"name.asc",limit:160}),
+   api("POST","rpc/mypoca_catalog_editor_tags",{target_group:record.id})
+  ]);
+  if(!current())return;
+  form.catalogMetadata={id:record.id,members:group.members||[],origins,tags:tags.map(row=>row.tag)};
+  officialMetaChoices(form);
+ }catch(e){if(current())panel.innerHTML=`<p class="mu">${esc(officialError(e))}</p>`+officialLink("Reintentar","officialLoadMeta(this.form)")}
+}
+function officialChooseMeta(select){
+ const form=select.form,field=select.dataset.metaField,value=select.value;
+ if(!value)return;
+ if(field==="tag")form.elements.tags.value=mergeCatalogTags(form.elements.tags.value.split(","),[value]).join(", ");
+ else if(field==="member")form.elements.member.value=value;
+ else{
+  const origin=form.catalogMetadata?.origins.find(row=>String(row.id)===value);
+  if(origin){form.elements.origin.value=origin.name;form.elements.kind.value=origin.kind}
+ }
+ select.value="";
+}
+function officialRenameChoices(form){
+ const field=form.elements.rename_field.value;
+ form.elements.rename_previous.innerHTML='<option value="">Seleccionar</option>'+(form.catalogChoices?.[field]||[]).join("");
+}
+async function officialRenameValue(button){
+ const form=button.form,meta=form.catalogMetadata,field=form.elements.rename_field.value;
+ const previous=form.elements.rename_previous.value,replacement=form.elements.rename_replacement.value.trim();
+ const status=form.querySelector("[data-rename-status]");
+ if(!meta||!previous||!replacement){status.textContent="Elige el nombre actual y escribe el nuevo.";return}
+ button.disabled=true;
+ status.textContent="Actualizando…";
+ try{
+  const origin=field==="origin"&&meta.origins.find(row=>String(row.id)===previous);
+  await api("POST","rpc/mypoca_catalog_rename_value",{target_group:meta.id,field,previous,replacement});
+  officialInvalidate();
+  if(!form.isConnected)return;
+  if(field==="member"&&officialMemberKey(form.elements.member.value)===officialMemberKey(previous))form.elements.member.value=replacement;
+  if(origin&&form.elements.kind.value===origin.kind&&officialMemberKey(form.elements.origin.value)===officialMemberKey(origin.name))
+   form.elements.origin.value=replacement;
+  if(field==="tag"){
+   form.elements.tags.value=mergeCatalogTags([],form.elements.tags.value.split(",").map(tag=>
+    officialMemberKey(tag)===officialMemberKey(previous)?replacement:tag)).join(", ");
+  }
+  form.elements.rename_replacement.value="";
+  status.textContent="Nombre actualizado en el catálogo.";
+  await officialLoadMeta(form);
+  officialSyncLibrary(true);
+ }catch(e){status.textContent=officialError(e)}
+ finally{button.disabled=false}
+}
+
+let officialLibraryBusy=false,officialLibraryChecked=0,officialLibraryDeferred=false;
+function officialLibraryArtist(group,name,kind){
+ if(!name)return "";
+ let row=arList(group,kind).find(a=>officialMemberKey(a.name)===officialMemberKey(name));
+ if(!row){row={id:nid(),name,kind,group,img:""};AR().push(row)}
+
+ return row.id;
+}
+function officialApplyLibraryUpdate(item,update){
+ const m=update.metadata;
+ const groupName=allG().find(name=>officialMemberKey(name)===officialMemberKey(m.group))||m.group;
+ let era=m.origin&&eraList(groupName).find(e=>officialMemberKey(e.name)===officialMemberKey(m.origin));
+ if(!era&&m.origin){era={id:nid(),name:m.origin,group:groupName,img:""};ER().push(era)}
+
+ // Conserva fotos, precio, estado, caja, GO, notas y las referencias del binder.
+ Object.assign(item,{catalogId:update.card_id,catalogFingerprint:update.fingerprint,catalogVersion:m.version,
+  name:m.name,grupo:groupName,artist:officialLibraryArtist(groupName,m.member,"artist"),
+  unit:officialLibraryArtist(groupName,m.unit,"unit"),era:era?.id||"",tags:[...(m.tags||[])]});
+}
+async function officialSyncLibrary(force=false){
+ if(!imgOn()||document.hidden||officialLibraryBusy||(!force&&Date.now()-officialLibraryChecked<15*60000))return;
+ const user=meId(),state=S;
+ // Los formularios abiertos pueden tener cambios sin guardar. Deja la actualización para el cierre.
+ if($("modal").classList.contains("on")){officialLibraryDeferred=true;return}
+ officialLibraryDeferred=false;
+ const saved=allItems().filter(item=>orderPieceKind(item)==="pc"&&(item.catalogId||officialOwnPhoto(item.img,user)));
+ if(!saved.length)return;
+ officialLibraryBusy=true;
+ officialLibraryChecked=Date.now();
+ let changed=false;
+ try{
+  for(let offset=0;offset<saved.length;offset+=100){
+   const subset=saved.slice(offset,offset+100);
+   const pieces=subset.map((item,slot)=>({slot,card_id:item.catalogId||null,
+    source_front:item.catalogId?null:officialOwnPhoto(item.img,user),
+    known:item.catalogFingerprint||null}));
+   const updates=await api("POST","rpc/mypoca_catalog_library_updates",{pieces});
+   if(user!==meId()||S!==state)return;
+   if($("modal").classList.contains("on")){officialLibraryDeferred=true;return}
+   const current=new Set(allItems());
+   for(const update of updates){
+    const snapshot=pieces[update.slot],item=subset[update.slot];
+    if(!snapshot||!current.has(item)||(item.catalogId||null)!==snapshot.card_id||
+     (!snapshot.card_id&&officialOwnPhoto(item.img,user)!==snapshot.source_front))continue;
+    officialApplyLibraryUpdate(item,update);
+    changed=true;
+   }
+  }
+ }catch(e){}
+ finally{
+  officialLibraryBusy=false;
+  if(changed&&user===meId()&&S===state){save(false,false);schedPub();render()}
+ }
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)officialSyncLibrary()});
+setInterval(()=>officialSyncLibrary(),15*60000);
 
 startAvailableApp();
 initPasswordRecovery();
