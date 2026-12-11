@@ -5246,7 +5246,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.84",VK="mypoca-ver";
+const APP_VER="1.85",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -8140,15 +8140,15 @@ function officialVariantPanel(era){
 function officialDrawWatermark(ctx,width,height){
  const size=Math.round(Math.min(width,height)*.064);
  if(size<6)return;
- const y=height-Math.max(size*1.45,height*.075);
+ const y=height*.81;
  ctx.save();
  ctx.font=`700 ${size}px system-ui, sans-serif`;
  ctx.textAlign="center";
  ctx.textBaseline="middle";
  ctx.lineJoin="round";
  ctx.lineWidth=Math.max(1,size*.105);
- ctx.strokeStyle="rgba(16,21,28,.62)";
- ctx.fillStyle="rgba(255,255,255,.88)";
+ ctx.strokeStyle="rgba(16,21,28,.54)";
+ ctx.fillStyle="rgba(255,255,255,.79)";
  ctx.strokeText("mypoca.site",width/2,y);
  ctx.fillText("mypoca.site",width/2,y);
  ctx.restore();
