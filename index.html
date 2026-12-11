@@ -1149,6 +1149,8 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .catalog-popover-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:8px 0;font-size:13px}
 .catalog-popover-data dt{color:var(--mu);margin-bottom:2px}
 .catalog-popover-data dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+.catalog-popover-data dd:has(img){display:flex;align-items:center;gap:6px}
+.catalog-popover-data dd img{width:25px;height:25px;border-radius:6px;object-fit:cover;flex:none}
 .catalog-popover-editions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:5px 0 12px;padding:0;list-style:none}
 .catalog-popover-editions li{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:6px;
  min-width:0;padding:4px 6px 4px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);
@@ -1223,7 +1225,9 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .official-catalog[data-route="groups"] .official-group-tile{padding:0;overflow:hidden;gap:0;align-items:end}
 .official-catalog[data-route="groups"] .official-group-mark{aspect-ratio:3/2;border-radius:0;align-self:start}
 .official-catalog[data-route="groups"] .official-group-mark img{object-fit:cover;object-position:center 36%}
-.official-catalog[data-route="groups"] .official-group-mark:has(img)::after{content:"";position:absolute;inset:56% 0 0;
+.official-member-tile .official-group-mark img{object-fit:cover;object-position:center 36%}
+.official-catalog[data-route="groups"] .official-group-mark:has(img)::after,
+.official-member-tile .official-group-mark:has(img)::after{content:"";position:absolute;inset:56% 0 0;
  background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--card) 74%,transparent));pointer-events:none}
 .official-origins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
 .official-origins .official-origin-tile{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;gap:0;overflow:hidden}
@@ -1407,6 +1411,7 @@ function go(t){
  tab=next;anim=true;render();
  if(changed||leavingCatalog)window.scrollTo({top:0,behavior:"instant"});
  if(tab==="social")refreshSocial();
+ if(changed&&["ped","wish"].includes(tab))void officialSyncLibrary(false,60000);
  if(tab==="perfil"){
   loadOwnFrameAccess();
   if(myProfilePane!=="cards"&&S.profile?.pub&&meId())loadSocialPosts(meId());
@@ -4151,7 +4156,7 @@ const eraHead=e=>`<div class="erah"><div class="erap">${e.img?`<img loading="laz
 /* Grupo > eras (solo eras, sin artistas) para las mini-cuadrículas de Perfil / Collect Book / perfil público */
 function mgEra(g,items,cell,L,gt,drag,kind="pc"){
  const grid=a=>`<div class="mgrid${kind==="postcard"?" postcard-grid":""}" data-drag="${drag||""}">${a.map(cell).join("")}</div>`,
-  hd=e=>`<div class="erah"><div class="erap">${e.img?`<img loading="lazy" decoding="async" src="${esc(e.img)}" alt="">`:esc([...(e.name||"")][0]||"")}</div><b class="eran">${esc(e.name)}</b></div>`;
+  hd=e=>`<div class="erah"><div class="erap">${e.img?`<img loading="lazy" decoding="async" src="${esc(e.img)}" alt="">`:esc([...(e.name||"")][0]||"")}</div><b class="eran">${esc(e.name)}${e.catalogDate?`<small class="catalog-era-date">${esc(officialEraDate(e.catalogDate))}</small>`:""}</b></div>`;
  let h=`<h2>${esc(g)}</h2>`,shown=0;
  if(!L.length)return h+grid(items);
  L.forEach(e=>{const it=items.filter(i=>gt(i)==e.id);if(it.length){shown++;h+=hd(e)+grid(it)}});
@@ -4412,7 +4417,8 @@ function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object
 const home=i=>i.status=="En casa";
 function ev(){const a=[...S.items,...(S.col||[])],o=S.corder||[];if(!o.length)return a;const m=new Map(o.map((x,k)=>[x,k]));return a.map((x,k)=>[x,k]).sort((p,q)=>(m.has(p[0].id)?m.get(p[0].id):1e9+p[1])-(m.has(q[0].id)?m.get(q[0].id):1e9+q[1])).map(p=>p[0])}
 function applyOrderC(ids){const L=ev().map(x=>x.id),idx=[];L.forEach((id,k)=>{if(ids.includes(id))idx.push(k)});idx.forEach((k,n)=>{L[k]=ids[n]});S.corder=L}
-function setS(v){if(bsec==="catalog")officialLocation=null;bsec=v;gf="";anim=true;render()}
+function setS(v){if(bsec==="catalog")officialLocation=null;bsec=v;gf="";anim=true;render();
+ if(v==="col"||v==="ped")void officialSyncLibrary(false,60000)}
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
 function itemPhotoPicker(wishlist=false){
  return `<button id="pv" type="button" class="pvbox" style="width:100%;font:inherit" aria-label="Agregar foto" onclick="openPiecePhoto(${wishlist})">${img?`<img class="pvimg" src="${esc(img)}" alt="Foto de la pieza">`:`<span>＋ Agregar foto</span>`}</button>
@@ -4533,7 +4539,7 @@ async function publishProfileSnapshot(){const p=S.profile||{},u=uname(p.user),us
  const pv=p.priv||{},col=pv.col?[]:ev().filter(i=>home(i)&&i.img),ped=pv.ped?[]:ev().filter(i=>!i.manual&&!home(i)&&i.img),wi=pv.wish?[]:S.wish.filter(i=>i.img);
  const c2=await Promise.all(col.map(async i=>({n:i.name||"",g:i.grupo||"",go:i.go||"",t:i.tags||[],p:i.type==="PC"?1:0,k:orderPieceKind(i),e:pieceUsesEra(i.type)&&eraById(i.era)?i.era:"",i:await pubImg(i.img,220),...(i.imgBack?{b:await pubImg(i.imgBack,220)}:{}),...publicCatalogFields(i)}))),
   pd2=await Promise.all(ped.map(async i=>({n:i.name||"",g:i.grupo||"",go:i.go||"",t:i.tags||[],p:i.type==="PC"?1:0,k:orderPieceKind(i),e:pieceUsesEra(i.type)&&eraById(i.era)?i.era:"",s:i.status||"",i:await pubImg(i.img,220),...(i.imgBack?{b:await pubImg(i.imgBack,220)}:{}),...publicCatalogFields(i)}))),
-  used=new Set(col.concat(ped,wi).filter(i=>i.era&&(i.type?orderPieceKind(i):wishlistPieceKind(i))!=="prod").map(i=>i.era)),er2=await Promise.all(ER().filter(e=>e.group&&(used.has(e.id)||col.concat(ped).some(i=>orderPieceKind(i)!=="prod"&&i.grupo==e.group))).map(async e=>({id:e.id,g:e.group,n:e.name,i:await pubImg(e.img,120)}))),
+  used=new Set(col.concat(ped,wi).filter(i=>i.era&&(i.type?orderPieceKind(i):wishlistPieceKind(i))!=="prod").map(i=>i.era)),er2=await Promise.all(ER().filter(e=>e.group&&(used.has(e.id)||col.concat(ped).some(i=>orderPieceKind(i)!=="prod"&&i.grupo==e.group))).map(async e=>({id:e.id,g:e.group,n:e.name,i:await pubImg(e.img,120),...(e.catalogOriginId?{catalog_origin_id:e.catalogOriginId}:{})}))),
   w2=await Promise.all(wi.map(async i=>({n:i.name||"",g:i.grupo||"",d:i.det||"",p:wishlistPieceKind(i)==="pc"?1:0,k:wishlistPieceKind(i),e:pieceUsesEra(wishlistPieceType(i))&&eraById(i.era)?i.era:"",t:i.tags||[],i:await pubImg(i.img,220),...(i.imgBack?{b:await pubImg(i.imgBack,220)}:{}),...publicCatalogFields(i)}))),
   photo=await pubImg(p.photo,140),bn=p.banner?await pubImg(p.banner,700):"",bc=p.banner?(p.bcol&&p.bcol.length==3?p.bcol:await colsFromSrc(p.banner)):[],th0=S.theme||{},th={color:th0.color||"base",custom:th0.color=="custom"?th0.custom||"":""};let lvl=0;try{lvl=levelInfo().lvl}catch(e){}
  const fv=await favPubData(pv);
@@ -4778,6 +4784,7 @@ function refreshSocial(){
 function setMyProfilePane(value){
  if(myProfilePane===value)return;
  myProfilePane=value;anim=true;render();
+ if(value==="cards")void officialSyncLibrary(false,60000);
  if(value!=="cards"&&S.profile?.pub&&meId())loadSocialPosts(meId(),true);
 }
 function setPublicProfilePane(value){
@@ -5197,7 +5204,7 @@ function paintPub(animatePane=false){
    album?.state==="error"?'<div class="empty">No se pudo cargar este álbum. <button type="button" class="sec sm" onclick="retryPublicAlbum()">Reintentar</button></div>':
    !ready?'<div class="empty" role="status">Cargando álbum…</div>':list.length?ordG([...new Set(list.map(x=>x.g||"Sin grupo"))]).map(g=>{if(prod||g=="Sin grupo")return `<h2>${esc(g)}</h2><div class="mgrid${prod?" prod":pubTab==="postcard"?" postcard-grid":""}">${list.map((x,k)=>(x.g||"Sin grupo")==g?cell(x,k):"").join("")}</div>`;
   const its=list.map((x,k)=>({x,k})).filter(o=>(o.x.g||"Sin grupo")==g);
-  return mgEra(g,its,o=>cell(o.x,o.k),ER_.filter(e=>e.g==g).map(e=>({id:e.id,name:e.n,img:e.i})),o=>o.x.e,"",pubTab)}).join(""):`<div class="empty">Aún no hay nada aquí.</div>`;
+  return mgEra(g,its,o=>cell(o.x,o.k),ER_.filter(e=>e.g==g).map(e=>({id:e.id,name:e.n,img:e.i,catalogDate:e.released})),o=>o.x.e,"",pubTab)}).join(""):`<div class="empty">Aún no hay nada aquí.</div>`;
  }
  pubTheme();
  const container=$("pubp"),box=container.firstElementChild;
@@ -5420,7 +5427,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.99",VK="mypoca-ver";
+const APP_VER="2.00",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -7120,7 +7127,7 @@ async function officialOpen(location){
     memberView?officialMemberOriginFilter(node,location):null
    ]);
   }else if(location.view==="detail"){
-   const detail=await officialOne("cards",location.id,officialCardFields+",mypoca_catalog_groups(name),mypoca_catalog_origins(id,name,kind,released,cover_photo)");
+   const detail=await officialOne("cards",location.id,officialCardFields+",mypoca_catalog_groups(name,member_photos),mypoca_catalog_origins(id,name,kind,released,cover_photo)");
    if(!live())return;
    node.card=detail;
    officialHeading(detail.name);
@@ -7485,12 +7492,13 @@ function officialAdd(section,edition=null){
  const group=card.mypoca_catalog_groups?.name;
  if(!group||!card.mypoca_catalog_origins?.name)return;
  const groupName=allG().find(name=>catalogKey(name)===catalogKey(group))||group;
- const refs={};
+ const refs={},memberPhoto=card.member?card.mypoca_catalog_groups.member_photos?.[officialMemberKey(card.member)]:null;
  const memberRef=(name,kind)=>{
   if(!name)return "";
   const found=arList(groupName,kind).find(m=>catalogKey(m.name)===catalogKey(name));
   if(found)return found.id;
   refs[kind]={id:nid(),group:groupName,name,kind,img:""};
+  if(kind==="artist")officialApplyArtistPhoto(refs[kind],memberPhoto);
   return refs[kind].id;
  };
  const origin=card.mypoca_catalog_origins;
@@ -7501,7 +7509,7 @@ function officialAdd(section,edition=null){
   era:era?.id||refs.era.id,tags:card.tags||[],type:edition?"Álbum":"PC",img:front,imgBack:officialPhoto(card.back),
   country:"Corea",box:"",status:"Pendiente",price:"",det:edition?card.notes:""
  };
- const draft={group:groupName,refs,eraId:piece.era,origin,catalogId:edition?null:card.id,editionId:edition?card.id:null,
+ const draft={group:groupName,refs,eraId:piece.era,origin,artistId:piece.artist,memberPhoto,catalogId:edition?null:card.id,editionId:edition?card.id:null,
   version:card.version,notes:card.notes,front:card.front,back:card.back};
  if(section==="ped")edit(null,piece,draft);
  else if(section==="wish")editW(null,piece,draft);
@@ -7518,6 +7526,10 @@ function officialImportFinish(piece){
  if(!officialImport)return;
  const {refs,catalogId}=officialImport;
  if(refs.artist?.id===piece.artist)AR().push(refs.artist);
+ if(piece.artist&&piece.artist===officialImport.artistId){
+  const artist=arById(piece.artist);
+  if(artist)officialApplyArtistPhoto(artist,officialImport.memberPhoto);
+ }
  if(refs.unit?.id===piece.unit)AR().push(refs.unit);
  if(refs.era?.id===piece.era)ER().push(refs.era);
  if(piece.grupo&&!grupos().includes(piece.grupo)&&!(S.glist||[]).includes(piece.grupo))
@@ -8073,6 +8085,12 @@ function officialSaveCard(event){
   const target=await officialEnsureGroup(group,record.member);
   const source=await officialEnsureOrigin(target.id,kind,origin);
   const body={...record,group_id:target.id,origin_id:source.id,tags,...paths};
+  const frontFile=data.get("front");
+  if(frontFile?.size&&crypto.subtle){
+   const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",await frontFile.arrayBuffer()));
+   body.copy_front_hash=Array.from(bytes.subarray(0,16),byte=>byte.toString(16).padStart(2,"0")).join("");
+  }
+  if(user!==meId())throw new Error("Tu sesión ha cambiado.");
   if(sets.length||form.hadCardSets)await api("POST","rpc/mypoca_catalog_save_classified_card",{
    target_card:card?.id||null,submission:submission&&!submission.inventory?submission.id:null,
    inventory_item:submission?.inventory?submission.id:null,fields:body,selected_sets:sets
@@ -8396,7 +8414,7 @@ let officialLibraryBusy=false,officialLibraryChecked=0,officialLibraryDeferred=f
 let officialLibraryCheckpoint=null,officialLibraryRevisionAvailable=true;
 function officialLibraryRequest(item,user,slot){
  return {slot,card_id:item.catalogId||null,source_front:item.catalogId?null:(officialOwnPhoto(item.img,user)||null),
-  catalog_front:item.catalogId?null:officialSavedFront(item),known:item.catalogFingerprint||null};
+  catalog_front:item.catalogId?null:officialSavedFront(item),group_name:item.grupo||null,known:item.catalogFingerprint||null};
 }
 function officialLibrarySignature(saved,eras,user,roster){
  return JSON.stringify([
@@ -8477,11 +8495,17 @@ async function officialLibraryRevision(){
   return null;
  }
 }
-function officialLibraryArtist(group,name,kind){
+function officialApplyArtistPhoto(artist,path){
+ if(path===undefined)return;
+ const photo=officialPhoto(path);
+ if(!artist.img||artist.img===artist.catalogPhoto)artist.img=photo;
+ artist.catalogPhoto=photo;
+}
+function officialLibraryArtist(group,name,kind,photo){
  if(!name)return "";
  let row=arList(group,kind).find(a=>officialMemberKey(a.name)===officialMemberKey(name));
  if(!row){row={id:nid(),name,kind,group,img:""};AR().push(row)}
-
+ if(kind==="artist")officialApplyArtistPhoto(row,photo);
  return row.id;
 }
 function officialApplyLibraryUpdate(item,update){
@@ -8489,17 +8513,20 @@ function officialApplyLibraryUpdate(item,update){
  const groupName=allG().find(name=>officialMemberKey(name)===officialMemberKey(m.group))||m.group;
  let era=m.origin&&eraList(groupName).find(e=>e.catalogOriginId===m.origin_id||officialMemberKey(e.name)===officialMemberKey(m.origin));
  if(!era&&m.origin){era={id:nid(),name:m.origin,group:groupName,img:""};ER().push(era)}
- if(era)officialApplyEraMetadata(era,{id:m.origin_id,cover:m.origin_cover,date:m.origin_date});
+ if(era){
+  era.name=m.origin;
+  officialApplyEraMetadata(era,{id:m.origin_id,cover:m.origin_cover,date:m.origin_date});
+ }
 
  // La biblioteca muestra las fotos publicadas y conserva las fotos personales para el respaldo.
  officialApplyLibraryMedia(item,m);
  if(Object.hasOwn(m,"notes"))item.catalogNotes=m.notes||"";
  Object.assign(item,{catalogId:update.card_id,catalogFingerprint:update.fingerprint,catalogVersion:m.version,
-  name:m.name,grupo:groupName,artist:officialLibraryArtist(groupName,m.member,"artist"),
+  name:m.name,grupo:groupName,artist:officialLibraryArtist(groupName,m.member,"artist",m.member_photo),
   unit:officialLibraryArtist(groupName,m.unit,"unit"),era:era?.id||"",tags:[...(m.tags||[])]});
 }
-async function officialSyncLibrary(force=false){
- if(!imgOn()||document.hidden||(!force&&Date.now()-officialLibraryChecked<15*60000))return;
+async function officialSyncLibrary(force=false,maxAge=15*60000){
+ if(!imgOn()||document.hidden||(!force&&Date.now()-officialLibraryChecked<maxAge))return;
  if(officialLibraryBusy){if(force)officialLibraryDeferred=true;return}
  const user=meId(),state=S;
  // Los formularios abiertos pueden tener cambios sin guardar. Deja la actualización para el cierre.
@@ -8741,7 +8768,7 @@ function officialAlbumMember(select){
 }
 function officialApplyEraMetadata(era,data){
  const image=officialPhoto(data.cover);
- if(image||era.img===era.catalogCover)era.img=image;
+ if(!era.img||era.img===era.catalogCover)era.img=image;
  era.catalogCover=image;
  if(data.id)era.catalogOriginId=data.id;
  era.catalogDate=data.date||"";
@@ -8757,7 +8784,10 @@ function officialConsolidatePersonalEras(){
   if(!era.catalogOriginId)continue;
   const key=era.group+"\n"+era.catalogOriginId;
   const existing=keep.get(key);
-  if(existing)replaced.set(era.id,existing.id);
+  if(existing){
+   replaced.set(era.id,existing.id);
+   if((!existing.img||existing.img===existing.catalogCover)&&era.img&&era.img!==era.catalogCover)existing.img=era.img;
+  }
   else keep.set(key,era);
  }
  if(!replaced.size)return false;
@@ -8785,14 +8815,18 @@ async function officialLoadPopover(item,publicItem=false){
    catalogFront?{catalog_front:catalogFront}:{source_front:sourceFront});
   if(!summary?.name||!holder.isConnected||!$("modal").classList.contains("on")||meId()!==user)return;
   const fields=[
-   ["Grupo",summary.group],["Miembro",summary.member],["Unit",summary.unit],["Origen",summary.origin],
+   ["Grupo",summary.group],["Miembro",summary.member,summary.member_photo||item.member_photo],["Unit",summary.unit],
+   ["Origen",summary.origin,summary.origin_cover||item.origin_cover],
    ["Categoría",officialOriginLabels[summary.category]],["Variante",summary.version]
   ].filter(([,value])=>value);
   holder.closest(".vw").querySelector("h3").textContent=summary.name;
   const savedName=holder.previousElementSibling;
   if(savedName?.matches("[data-local-card-name]"))savedName.remove();
   holder.innerHTML=`${wishlistTags(summary.tags)}
-   <dl class="catalog-popover-data">${fields.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>
+   <dl class="catalog-popover-data">${fields.map(([label,value,path])=>{
+    const photo=officialPhoto(path);
+    return `<div><dt>${label}</dt><dd>${photo?`<img src="${esc(photo)}" alt="" loading="lazy">`:""}${esc(value)}</dd></div>`;
+   }).join("")}</dl>
    ${summary.editions?.length?`<div class="mu">Versiones físicas</div><ul class="catalog-popover-editions">
    ${summary.editions.map(name=>`<li>${officialEditionCover({cover_photo:summary.edition_covers?.[name]})}
     <span>${esc(name)}</span></li>`).join("")}</ul>`:""}
@@ -8820,6 +8854,7 @@ function officialUseLibraryCopy(index){
  const origin=card.mypoca_catalog_origins;
  officialApplyLibraryUpdate(item,{card_id:card.id,fingerprint:null,metadata:{
   name:card.name,group:card.mypoca_catalog_groups.name,member:card.member,unit:card.unit,
+  member_photo:card.member?card.mypoca_catalog_groups.member_photos?.[officialMemberKey(card.member)]:null,
   origin:origin.name,origin_id:origin.id,origin_cover:origin.cover_photo,origin_date:origin.released,
   notes:card.notes,front:card.front,back:card.back,tags:card.tags,version:card.version
  }});
