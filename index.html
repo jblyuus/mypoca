@@ -4501,7 +4501,10 @@ async function apiPub(path){
  if(maintenanceActive&&auth)return (await api("GET",path))||[];
  const r=await fetch(SB+"/rest/v1/"+path,{headers:{apikey:KEYP}});const t=await r.text();if(!r.ok)throw new Error(t||"Error "+r.status);return t?JSON.parse(t):[]}
 function publicCatalogFields(item){
- if(officialIsLibraryCard(item)&&item.catalogId)return {cid:item.catalogId};
+ if(officialIsLibraryCard(item)){
+  const member=arName(item.artist);
+  return {...(item.catalogId?{cid:item.catalogId}:{}),...(member?{cm:member}:{})};
+ }
  if(orderPieceKind(item)==="prod")return {type:item.type==="Álbum"?"album":"other"};
  return {};
 }
@@ -5206,7 +5209,7 @@ function viewPublicFavorite(index){
 function openPublicCardDetails(item,era){
  openM(`<div class="vw"><h3>${esc(item.n||(item.p||item.src?"Photocard":"Artículo"))}</h3>
  ${pic({img:item.i,imgBack:item.b,type:PIECE_TYPES[publicPieceKind(item)]})}
- <div data-catalog-popover>${wishlistTags(item.t)+kv("Grupo",item.g)+kv("Era",era)}</div>
+ <div data-catalog-popover>${wishlistTags(item.t)+kv("Grupo",item.g)+kv("Miembro",item.cm)+kv("Era",era)}</div>
  ${kv("GO",item.go)+kv("Estado",item.s)}
  ${item.d?`<p class="catalog-popover-note">${esc(item.d)}</p>`:""}
  <div class="official-actions"><button class="sec" onclick="closeM()">Cerrar</button></div></div>`);
@@ -5408,7 +5411,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.96",VK="mypoca-ver";
+const APP_VER="1.97",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -7696,11 +7699,18 @@ async function officialGroupEditor(node,location,live){
   <option value="">Sin especificar</option>${Object.entries(officialGroupTypes).map(([value,label])=>
    `<option value="${value}" ${group?.group_type===value?"selected":""}>${label}</option>`).join("")}
  </select></label>
+ <details class="official-meta-panel" ${group?"":"open"}>
+  <summary>Grupos de la comunidad</summary>
+  <label class="official-field">Buscar grupo<input type="search" data-community-search maxlength="60" onkeydown="officialCommunitySearchKey(event)"></label>
+  <button type="button" class="sec sm" onclick="officialCommunityGroups(this.form)">Buscar</button>
+  <p class="mu" data-community-status role="status"></p><div data-community-groups></div>
+ </details>
  ${!group&&known.length?`<label class="official-field">Usar un grupo de mi biblioteca<select onchange="officialMyGroup(this)"><option value="">Elige un grupo</option>${known.map(g=>`<option>${esc(g)}</option>`).join("")}</select></label>`:""}
  ${officialInput("Agencia","agency",group?.agency,120)}
  ${officialInput("Fecha de debut","debut",group?.debut,10,"date")}
  ${officialEditorPhoto("Foto del grupo","cover",group?.cover_photo)}
- <label class="official-field">Miembros separados por comas<textarea name="members" rows="2" maxlength="3600" onchange="officialUpdateMemberPhotos(this.form)">${esc(group?.members?.join(", "))}</textarea></label>
+ <div data-community-roster></div>
+ <label class="official-field">Añadir otros miembros (separados por comas)<textarea name="members" rows="2" maxlength="3600" onchange="officialUpdateMemberPhotos(this.form)"></textarea></label>
  <div class="official-member-photos" data-member-photos></div>
  <label class="official-field">Información del grupo<textarea name="info" rows="3" maxlength="1500">${esc(group?.info)}</textarea></label>
  <label class="official-check"><input name="published" type="checkbox" ${group?.published?"checked":""}> Mostrar el grupo en el catálogo</label>
@@ -7708,6 +7718,12 @@ async function officialGroupEditor(node,location,live){
  const form=node.querySelector("form.official-form");
  form.groupPhotos=group||{};
  form.photoChanges=new Map();
+ form.catalogRoster=new Map((group?.members||[]).map(name=>[officialMemberKey(name),{previous:name,registered:true,name}]));
+ officialPaintCommunityRoster(form);
+ const community=form.querySelector("details");
+ if(community.open)void officialCommunityGroups(form);
+ else community.addEventListener("toggle",()=>{if(community.open&&!form.communityPages)void officialCommunityGroups(form)});
+ if(group)void officialSelectCommunityGroup(form,location.communityGroup||group.name);
  officialUpdateMemberPhotos(form);
  const list=node.querySelector("[data-official-group-list]");
  const filter=location.search?{search_names:"ilike.*"+location.search+"*"}:{};
@@ -7722,9 +7738,73 @@ function officialManageGroup(id){
 function officialMyGroup(select){
  const form=select.form,group=select.value;
  if(!group)return;
- form.elements.name.value=group;
- form.elements.members.value=arList(group,"artist").map(member=>member.name).join(", ");
+ void officialSelectCommunityGroup(form,group);
+}
+function officialCommunitySearchKey(event){
+ if(event.key==="Enter"){event.preventDefault();void officialCommunityGroups(event.currentTarget.form)}
+}
+async function officialCommunityGroups(form,after=""){
+ const status=form.querySelector("[data-community-status]"),host=form.querySelector("[data-community-groups]");
+ const search=officialSearch(form.querySelector("[data-community-search]").value),request=form.communityRequest=Symbol();
+ if(!after){form.communityPages=[];host.replaceChildren()}
+ status.textContent="Buscando grupos…";
+ try{
+  const rows=await api("POST","rpc/mypoca_catalog_community_groups",{search,after_key:after});
+  if(!form.isConnected||form.communityRequest!==request)return;
+  const page=rows.slice(0,30),more=rows.length>30?rows[29].name_key:"";
+  form.communityPages.push(...page);
+  host.innerHTML=`<div class="official-actions">${form.communityPages.map((row,index)=>
+   officialLink(row.name,`officialPickCommunityGroup(this.form,${index})`)).join("")}</div>`;
+  status.textContent=form.communityPages.length?"":"No encontramos grupos compartidos.";
+  if(more){
+   const button=document.createElement("button");
+   button.type="button";button.className="sec sm";button.textContent="Cargar más grupos";
+   button.onclick=()=>officialCommunityGroups(form,more);
+   host.append(button);
+  }
+ }catch(e){if(form.isConnected&&form.communityRequest===request)status.textContent=officialError(e)}
+}
+function officialPickCommunityGroup(form,index){
+ const label=form.communityPages[index]?.name;
+ if(label)void officialSelectCommunityGroup(form,label);
+}
+async function officialSelectCommunityGroup(form,label){
+ const status=form.querySelector("[data-community-status]"),request=form.rosterRequest=Symbol();
+ const target=form.groupPhotos.id;
+ status.textContent="Cargando miembros…";
+ try{
+  const existing=await officialFindGroup(label);
+  if(!form.isConnected||form.rosterRequest!==request)return;
+  if(existing&&existing.id!==target){
+   if(!target)officialOpen({...officialLocation,id:existing.id,communityGroup:label});
+   else status.textContent="Ese nombre ya está vinculado a otro grupo.";
+   return;
+  }
+  const members=await api("POST","rpc/mypoca_catalog_community_members",{label});
+  if(!form.isConnected||form.rosterRequest!==request)return;
+  form.communityGroup=label;
+  if(!target)form.elements.name.value=label;
+  for(const [key,row] of form.catalogRoster)if(!row.registered)form.catalogRoster.delete(key);
+  for(const name of mergeCatalogTags(arList(label,"artist").map(artist=>artist.name),members.map(row=>row.name)).slice(0,60)){
+   const key=officialMemberKey(name);
+   if(!form.catalogRoster.has(key))form.catalogRoster.set(key,{previous:name,registered:false,name});
+  }
+  officialPaintCommunityRoster(form);
+  status.textContent="Grupo seleccionado · "+label;
+ }catch(e){if(form.isConnected&&form.rosterRequest===request)status.textContent=officialError(e)}
+}
+function officialPaintCommunityRoster(form){
+ const host=form.querySelector("[data-community-roster]");
+ host.innerHTML=form.catalogRoster.size?`<fieldset class="official-meta-panel"><legend>Miembros del grupo</legend>
+  ${[...form.catalogRoster.values()].map(row=>`<label class="official-field">${esc(row.previous)}
+   <input value="${esc(row.name)}" maxlength="60" onchange="officialEditRosterName(this)"></label>`).join("")}</fieldset>`:"";
+ const roster=[...form.catalogRoster.values()];
+ host.querySelectorAll("input").forEach((input,index)=>{input.rosterRow=roster[index]});
  officialUpdateMemberPhotos(form);
+}
+function officialEditRosterName(input){
+ input.rosterRow.name=input.value.trim();
+ officialUpdateMemberPhotos(input.form);
 }
 function officialSaveGroup(event){
  event.preventDefault();
@@ -7732,7 +7812,10 @@ function officialSaveGroup(event){
  return officialFormBusy(form,async()=>{
   const fields=officialFields(form,["name","korean_name","group_type","agency","debut","members","info"]);
   if(!fields.name)throw new Error("Elige un nombre para el grupo.");
-  fields.members=officialMemberNames(fields.members);
+  const roster=[...form.catalogRoster.values()];
+  const renames=roster.filter(row=>row.name).map(row=>({previous:row.previous,replacement:row.name,registered:row.registered}));
+  fields.members=officialGroupMemberNames(form);
+  for(const row of renames)row.replacement=fields.members.find(name=>officialMemberKey(name)===officialMemberKey(row.replacement))||"";
   const changes=new Map(form.photoChanges),previous=form.groupPhotos,user=meId();
   fields.published=new FormData(form).has("published");
   const savePhoto=async(slot,path,folder,limit,maxBytes)=>{
@@ -7753,15 +7836,19 @@ function officialSaveGroup(event){
   fields.member_photos=Object.create(null);
   for(const member of fields.members){
    const key=officialMemberKey(member);
-   const path=await savePhoto("member:"+key,previous.member_photos?.[key],"member",400,26000);
+   const old=roster.find(row=>row.registered&&officialMemberKey(row.name)===key);
+   const oldKey=old?officialMemberKey(old.previous):key;
+   const slot=changes.has("member:"+key)?key:oldKey;
+   const path=await savePhoto("member:"+slot,previous.member_photos?.[oldKey],"member",400,26000);
    if(path)fields.member_photos[key]=path;
   }
   if(user!==meId())throw new Error("Tu sesión ha cambiado.");
   fields.debut||=null;
-  const path=id?officialQuery("groups",{id:"eq."+id}):officialTables.groups;
-  const [group]=await api(id?"PATCH":"POST",path,fields,{Prefer:"return=representation"});
+  const saved=await api("POST","rpc/mypoca_catalog_save_group_names",{target:id||null,fields,
+   alternate_group:form.communityGroup||null,names:renames.filter(row=>row.replacement)});
   officialInvalidate();
-  if(form.isConnected){officialManageGroup(group.id);toast("Grupo guardado.")}
+  if(form.isConnected){officialManageGroup(saved);toast("Grupo guardado.")}
+  void officialSyncLibrary(true);
  });
 }
 async function officialEditor(node,location,live){
@@ -7885,8 +7972,11 @@ function officialTakePhoto(index,side){
  officialPreview(node,side);
  toast(side==="front"?"Frente seleccionado.":"Reverso seleccionado.");
 }
-function officialFindGroup(name){
- return officialRead("groups",{select:"id,name,published",name_key:"eq."+name.trim().toLowerCase(),limit:1}).then(rows=>rows[0]);
+async function officialFindGroup(name){
+ const [group]=await officialRead("groups",{select:"id,name,published",name_key:"eq."+name.trim().toLowerCase(),limit:1});
+ if(group)return group;
+ try{const [alias]=await api("POST","rpc/mypoca_catalog_resolve_group",{label:name});return alias}
+ catch(e){if(!/PGRST202|42883/.test(e.message))throw e}
 }
 async function officialFindExisting(){
  const node=$("official-body"),target=node.querySelector("[data-official-comparison]"),form=node.querySelector("form");
@@ -8152,8 +8242,12 @@ function officialGroupPhotoClear(button){
  slot.querySelector("[data-photo-selection]").textContent="Sin foto";
  button.hidden=true;
 }
+function officialGroupMemberNames(form){
+ const roster=[...(form.catalogRoster?.values()||[])];
+ return officialMemberNames([...roster.map(row=>row.name),form.elements.members.value].join(", "));
+}
 function officialUpdateMemberPhotos(form){
- const names=officialMemberNames(form.elements.members.value),target=form.querySelector("[data-member-photos]");
+ const names=officialGroupMemberNames(form),target=form.querySelector("[data-member-photos]");
  const previous=new Map([...target.children].map(row=>[row.dataset.photoSlot,row]));
  const rows=names.map(member=>{
   const slot="member:"+officialMemberKey(member),row=previous.get(slot);
@@ -8293,11 +8387,74 @@ function officialLibraryRequest(item,user,slot){
  return {slot,card_id:item.catalogId||null,source_front:item.catalogId?null:(officialOwnPhoto(item.img,user)||null),
   catalog_front:item.catalogId?null:officialSavedFront(item),known:item.catalogFingerprint||null};
 }
-function officialLibrarySignature(saved,eras,user){
+function officialLibrarySignature(saved,eras,user,roster){
  return JSON.stringify([
   saved.map((item,slot)=>[item.id,officialLibraryRequest(item,user,slot)]),
-  eras.map(era=>[era.id,era.group,era.name,era.catalogOriginId,era.catalogFingerprint])
+  eras.map(era=>[era.id,era.group,era.name,era.catalogOriginId,era.catalogFingerprint]),roster
  ]);
+}
+function officialLocalRoster(){
+ const groups=new Map([...new Set([...allG(),...AR().map(a=>a.group),...ER().map(e=>e.group)])]
+  .filter(Boolean).map(group=>[group,new Set()]));
+ for(const artist of AR())if(artist.kind==="artist"&&artist.name)groups.get(artist.group)?.add(artist.name);
+ return [...groups].map(([group,members],slot)=>({slot,group,members:[...members]}));
+}
+let officialRosterSyncAvailable=true;
+async function officialReadRoster(known){
+ if(!officialRosterSyncAvailable)return [];
+ const corrections=[];
+ try{
+  for(let offset=0;offset<known.length;offset+=100){
+   const rows=await api("POST","rpc/mypoca_catalog_names_for_library",{batch:known.slice(offset,offset+100)});
+   if(Array.isArray(rows))corrections.push(...rows);
+  }
+ }catch(e){
+  if(!/PGRST202|42883/.test(e.message))throw e;
+  officialRosterSyncAvailable=false;
+ }
+ return corrections;
+}
+function officialApplyRoster(known,updates){
+ const corrections=new Map(updates.filter(row=>known[row.slot]).map(row=>[known[row.slot].group,row]));
+ let changed=false;
+ const affectedArtists=new Set();
+ const replaceGroup=name=>corrections.get(name)?.name||name;
+ const replaceField=(item,field,value)=>{
+  if(item[field]!==value){item[field]=value;changed=true}
+ };
+ for(const artist of AR()){
+  const previousGroup=artist.group,previousName=artist.name;
+  if(artist.kind==="artist"){
+   const map=corrections.get(artist.group)?.members;
+   if(map&&Object.hasOwn(map,artist.name))replaceField(artist,"name",map[artist.name]);
+  }
+  replaceField(artist,"group",replaceGroup(artist.group));
+  if(artist.group!==previousGroup||artist.name!==previousName){
+   affectedArtists.add(JSON.stringify([artist.group,artist.kind,artist.name]));
+  }
+ }
+ for(const era of ER())replaceField(era,"group",replaceGroup(era.group));
+ for(const item of allItems())replaceField(item,"grupo",replaceGroup(item.grupo));
+ for(const key of ["glist","gorder"]){
+  if(!Array.isArray(S[key]))continue;
+  const values=[...new Set(S[key].map(replaceGroup))];
+  if(values.length!==S[key].length||values.some((value,index)=>value!==S[key][index]))replaceField(S,key,values);
+ }
+ if(changed){
+  gf=replaceGroup(gf);
+  const roster=new Map(),duplicates=new Map();
+  for(const artist of AR()){
+   const key=JSON.stringify([artist.group,artist.kind,artist.name]),kept=roster.get(key);
+   if(kept&&affectedArtists.has(key)){duplicates.set(artist.id,kept.id);if(!kept.img&&artist.img)kept.img=artist.img}
+   else if(!kept)roster.set(key,artist);
+  }
+  if(duplicates.size){
+   for(const item of allItems())for(const field of ["artist","unit"])if(duplicates.has(item[field]))item[field]=duplicates.get(item[field]);
+   if(duplicates.has(af))af=duplicates.get(af);
+   S.artists=AR().filter(artist=>!duplicates.has(artist.id));
+  }
+ }
+ return changed;
 }
 async function officialLibraryRevision(){
  if(!officialLibraryRevisionAvailable)return null;
@@ -8338,8 +8495,8 @@ async function officialSyncLibrary(force=false){
  if($("modal").classList.contains("on")){officialLibraryDeferred=true;return}
  officialLibraryDeferred=false;
  const saved=allItems().filter(item=>officialIsLibraryCard(item)&&(item.catalogId||officialOwnPhoto(item.img,user)||officialSavedFront(item)));
- const eras=[...ER()];
- if(!saved.length&&!eras.length)return;
+ const eras=[...ER()],roster=officialLocalRoster();
+ if(!saved.length&&!eras.length&&!roster.length)return;
  officialLibraryBusy=true;
  officialLibraryChecked=Date.now();
  let changed=false;
@@ -8351,11 +8508,15 @@ async function officialSyncLibrary(force=false){
    if(user!==meId()||S!==state)return;
    if($("modal").classList.contains("on")){officialLibraryDeferred=true;return}
    if(version!==null){
-    signature=officialLibrarySignature(saved,eras,user);
+    signature=officialLibrarySignature(saved,eras,user,roster);
     const checked=officialLibraryCheckpoint;
     if(checked?.user===user&&checked.version===version&&checked.signature===signature)return;
    }
   }
+  const names=await officialReadRoster(roster).catch(()=>null);
+  if(user!==meId()||S!==state)return;
+  if($("modal").classList.contains("on")){officialLibraryDeferred=true;return}
+  if(names)changed=officialApplyRoster(roster,names);
   for(let offset=0;offset<saved.length;offset+=100){
    const subset=saved.slice(offset,offset+100);
    const pieces=subset.map((item,slot)=>officialLibraryRequest(item,user,slot));
@@ -8387,7 +8548,7 @@ async function officialSyncLibrary(force=false){
    }
   }
   if(changed)officialConsolidatePersonalEras();
-  if(version!==null)officialLibraryCheckpoint={user,version,signature};
+  if(version!==null&&names!==null)officialLibraryCheckpoint={user,version,signature};
  }catch(e){}
  finally{
   officialLibraryBusy=false;
