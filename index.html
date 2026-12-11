@@ -1222,6 +1222,26 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
  overflow:hidden;overflow-wrap:normal}
 .official-card small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .official-member-filters{margin:0 0 12px}
+.official-member-bio{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,32%);gap:clamp(12px,3vw,22px);
+ align-items:center;padding:clamp(12px,3vw,22px);margin:0 0 16px;border:1px solid var(--line);border-radius:22px;
+ background:linear-gradient(125deg,var(--tint),var(--card) 73%);overflow:hidden}
+.official-member-bio-media{grid-column:2;grid-row:1;display:grid;place-items:center;aspect-ratio:4/5;overflow:hidden;border-radius:18px 18px 6px 18px;
+ color:var(--ac);background:var(--card);font-family:Georgia,serif;font-size:28px}
+.official-member-bio-media img{width:100%;height:100%;object-fit:cover}
+.official-member-bio-content{grid-column:1;grid-row:1;display:grid;gap:12px;min-width:0}
+.official-member-facts{display:grid;gap:6px;margin:0}
+.official-member-facts div{display:grid;gap:2px}
+.official-member-facts dt{font-size:11px;color:var(--mu)}
+.official-member-facts dd{margin:0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.official-member-affiliations{display:flex;gap:5px;flex-wrap:wrap}
+.official-member-affiliations span{max-width:100%;padding:3px 8px;border:1px solid var(--line);border-radius:999px;
+ background:var(--card);font-size:12px;overflow-wrap:anywhere}
+.official-member-instagram{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.official-member-instagram>span{display:grid;place-items:center}
+.official-member-instagram svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+.official-member-edit-image{width:96px;aspect-ratio:4/5;object-fit:cover;border-radius:12px}
+@media(min-width:660px){.official-member-bio{grid-template-columns:minmax(0,1fr) 145px}
+ .official-member-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
 .official-member-filters select{max-width:100%;min-width:0;text-overflow:ellipsis}
 .official-origin-tile time,.catalog-era-date{font-size:11px;color:var(--mu)}
 .official-group-management,.official-library-note{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
@@ -5246,7 +5266,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.85",VK="mypoca-ver";
+const APP_VER="1.86",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -6687,8 +6707,8 @@ const officialSections={members:"Miembros",album:"Álbumes",event:"Eventos",othe
 const officialOriginFields="id,name,kind,released,cover_photo";
 const officialOriginLabels={album:"Álbum",event:"Evento",other:"Otros"};
 const officialGroupTypes={girl_group:"Girl Group",boy_group:"Boy Group"};
-const officialGroupFields="id,name,korean_name,group_type,debut,agency,members,info,published,cover_photo,member_photos";
-const officialCardFields="id,group_id,origin_id,name,member,unit,version,tags,notes,front,back,thumb";
+const officialGroupFields="id,name,korean_name,group_type,debut,agency,members,info,published,cover_photo,member_photos,member_profiles";
+const officialCardFields="id,group_id,origin_id,name,member,unit,version,tags,notes,front,back,thumb,original_front,original_back";
 const officialQueueFields="id,author_id,name,group_name,member,unit,origin,tags,has_back,source_front,source_back,created_at";
 const officialPageSize=18;
 const officialMemo=new Map();
@@ -6703,7 +6723,7 @@ function officialEntry(){
  </button>`;
 }
 function officialPhoto(path){
- return typeof path==="string"&&/^(?:(?:thumb|photo)\/(?:v1\/)?|(?:group|member|era)\/)[a-f0-9]{64}\.jpg$/.test(path)
+ return typeof path==="string"&&/^(?:(?:thumb|photo)\/(?:v[12]\/)?|(?:group|member|era)\/)[a-f0-9]{64}\.jpg$/.test(path)
   ? SB+"/storage/v1/object/public/catalog-photos/"+path : "";
 }
 function isOfficialPhotoUrl(src){
@@ -6860,7 +6880,7 @@ async function officialOpen(location){
  officialLocation=location;
  const titles={groups:"Grupos",group:"Grupo",cards:"Photocards",detail:"Photocard",queue:"Panel del catálogo",
   inventory:location.group?.group_name||"Inventario de mypoca",
-  eraEdit:"Gestionar eras y eventos",linkCopy:"Vincular copia guardada",editor:location.card?"Editar photocard":"Revisar photocard",groupEdit:"Editar grupo",contribute:"Aportar una photocard",choose:"Elige una photocard"};
+  eraEdit:"Gestionar eras y eventos",memberEdit:"Gestionar miembros",linkCopy:"Vincular copia guardada",editor:location.card?"Editar photocard":"Revisar photocard",groupEdit:"Editar grupo",contribute:"Aportar una photocard",choose:"Elige una photocard"};
  tab="book";
  bsec="catalog";
  render();
@@ -6899,10 +6919,11 @@ async function officialOpen(location){
     await officialList(node,"origins",{select:officialOriginFields,group_id:"eq."+group.id,kind:"eq."+section,...search},"origins","Aún no hay entradas en esta sección.");
    }
   }else if(location.view==="cards"){
-   const [source,group]=location.origin?await Promise.all([
-    officialOne("origins",location.origin,officialOriginFields),
-    officialOne("groups",location.group,"id,members")
-   ]):[null,null];
+   const memberView=!!location.member&&!location.origin;
+   const [source,group]=await Promise.all([
+    location.origin?officialOne("origins",location.origin,officialOriginFields):null,
+    (location.origin||memberView)?officialOne("groups",location.group,officialGroupFields):null
+   ]);
    if(!live())return;
    officialHeading(source?.name||location.member||"Todas las photocards");
    node.innerHTML=source?`<div class="official-album-header">
@@ -6911,8 +6932,8 @@ async function officialOpen(location){
     <label class="official-field">Miembro<select onchange="officialAlbumMember(this)">
     <option value="">Todos los miembros</option>${(group.members||[]).map(member=>`<option value="${esc(member)}" ${location.member===member?"selected":""}>${esc(member)}</option>`).join("")}</select></label>
     ${isAdmin()?officialLink("Editar era",`officialOpenEraEditor(${group.id},'${source.kind}',${source.id})`):""}</div></div>`:"";
-   const memberView=!!location.member&&!location.origin;
-   if(memberView)node.innerHTML+='<div class="official-member-filters" data-member-origin-filter></div>';
+   if(memberView)node.innerHTML+=officialMemberBiography(group,location.member)+
+    '<div class="official-member-filters" data-member-origin-filter></div>';
    node.innerHTML+=officialSearchForm(location.search,"Buscar photocards");
    const originId=location.origin||(memberView?location.memberOrigin:null);
    const filter={...(originId?{origin_id:"eq."+originId}:{}),
@@ -6935,6 +6956,7 @@ async function officialOpen(location){
   else if(location.view==="queue"&&isAdmin())await officialQueue(node,location);
   else if(location.view==="inventory"&&isAdmin())await officialInventory(node,location);
   else if(location.view==="groupEdit"&&isAdmin())await officialGroupEditor(node,location,live);
+  else if(location.view==="memberEdit"&&isAdmin())await officialMemberEditor(node,location,live);
   else if(location.view==="eraEdit"&&isAdmin())await officialEraEditor(node,location,live);
   else if(location.view==="editor"&&isAdmin())await officialEditor(node,location,live);
   else node.textContent="Esta sección está reservada a la cuenta creadora.";
@@ -7095,7 +7117,7 @@ async function officialResize(image,limit,maxBytes,mark=false){
  throw new Error("La imagen es demasiado grande. Prueba con una foto más pequeña.");
 }
 async function officialWritePhoto(image,thumb=false,mark=true){
- return officialUploadImage(image,thumb?"thumb/v1":"photo/v1",thumb?300:840,thumb?20000:75000,mark);
+ return officialUploadImage(image,thumb?"thumb/v2":"photo/v2",thumb?300:840,thumb?20000:75000,mark);
 }
 async function officialUploadImage(image,folder,limit,maxBytes,mark=false){
  const file=await officialResize(image,limit,maxBytes,mark);
@@ -7171,7 +7193,8 @@ async function officialGroupEditor(node,location,live){
  <h4>${group?"Editar "+esc(group.name):"Nuevo grupo"}</h4>
  ${group?`<div class="official-group-management">
   <strong>Álbumes, eventos y otros</strong>
-  <div class="official-actions">${officialLink("Gestionar álbumes",`officialOpenEraEditor(${group.id},'album')`)}
+  <div class="official-actions">${officialLink("Gestionar miembros",`officialOpenMemberEditor(${group.id})`)}
+  ${officialLink("Gestionar álbumes",`officialOpenEraEditor(${group.id},'album')`)}
   ${officialLink("Gestionar eventos",`officialOpenEraEditor(${group.id},'event')`)}
   ${officialLink("Gestionar otros",`officialOpenEraEditor(${group.id},'other')`)}</div></div>`:""}
  ${officialInput("Nombre del grupo","name",group?.name,60)}
@@ -8142,43 +8165,105 @@ function officialDrawWatermark(ctx,width,height){
  if(size<6)return;
  const y=height*.81;
  ctx.save();
- ctx.font=`700 ${size}px system-ui, sans-serif`;
+ ctx.font=`italic 600 ${size}px Georgia, serif`;
  ctx.textAlign="center";
  ctx.textBaseline="middle";
  ctx.lineJoin="round";
  ctx.lineWidth=Math.max(1,size*.105);
- ctx.strokeStyle="rgba(16,21,28,.54)";
- ctx.fillStyle="rgba(255,255,255,.79)";
+ ctx.strokeStyle="rgba(16,21,28,.29)";
+ ctx.fillStyle="rgba(255,255,255,.53)";
  ctx.strokeText("mypoca.site",width/2,y);
  ctx.fillText("mypoca.site",width/2,y);
  ctx.restore();
 }
-function officialHasWatermark(path,folder){
- return typeof path==="string"&&path.startsWith(folder+"/v1/")&&!!officialPhoto(path);
+function officialHasWatermark(path,folder,version){
+ return typeof path==="string"&&path.startsWith(folder+"/v"+version+"/")&&!!officialPhoto(path);
+}
+function officialOriginalPath(path){
+ return typeof path==="string"&&/^photo\/[a-f0-9]{64}\.jpg$/.test(path);
+}
+async function officialStoreOriginal(image){
+ const file=await officialResize(image,840,75000);
+ const hash=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
+ const path="photo/"+Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,"0")).join("")+".jpg";
+ await officialStorage("catalog-originals",path,"POST",file);
+ return path;
+}
+function officialCompareWatermarkSource(marked,candidate){
+ if(Math.abs((marked.naturalWidth/marked.naturalHeight)/(candidate.naturalWidth/candidate.naturalHeight)-1)>.015)return false;
+ const width=48,height=64,canvas=document.createElement("canvas");
+ canvas.width=width;canvas.height=height;
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});
+ const pixels=image=>{ctx.drawImage(image,0,0,width,height);return ctx.getImageData(0,0,width,height).data};
+ const original=pixels(candidate),current=pixels(marked);
+ let total=0,count=0;
+ for(let top=0;top<height;top+=8)for(let left=0;left<width;left+=8){
+  let sum=0,n=0;
+  for(let y=top;y<top+8;y++)for(let x=left;x<left+8;x++){
+   // Excluye la franja central inferior donde se aplicaron las marcas anteriores.
+   if(y>=height*.72&&x>=width*.13&&x<=width*.87)continue;
+   const offset=(y*width+x)*4;
+   sum+=Math.abs(original[offset]-current[offset])+Math.abs(original[offset+1]-current[offset+1])+Math.abs(original[offset+2]-current[offset+2]);
+   n+=3;
+  }
+  if(n&&sum/n>10)return false;
+  total+=sum;count+=n;
+ }
+ return count>0&&total/count<=3.8;
+}
+async function officialRecoverWatermarkSource(markedPath,candidates){
+ if(!candidates.length)return null;
+ const marked=await officialBitmap(officialPhoto(markedPath));
+ let match=null;
+ for(const path of candidates){
+  try{
+   const candidate=await officialBitmap(IMGB+path);
+   if(!officialCompareWatermarkSource(marked,candidate))continue;
+   if(match)return null;
+   match=candidate;
+  }catch(e){}
+ }
+ return match;
 }
 async function officialPrepareCardPhotos(card,user,front=null,back=null,removeBack=false){
- const markedFront=officialHasWatermark(card?.front,"photo");
- const writeFront=!!front||!markedFront;
- const writeThumb=writeFront||!officialHasWatermark(card?.thumb,"thumb");
- const writeBack=!removeBack&&(!!back||!!card?.back&&!officialHasWatermark(card.back,"photo"));
- const [frontImage,backImage]=await Promise.all([
-  front||(writeThumb?officialBitmap(officialPhoto(card?.front)):null),
-  back||(writeBack?officialBitmap(officialPhoto(card.back)):null)
- ]);
- if(user!==meId()||!isAdmin())throw new Error("Tu sesión ha cambiado.");
- const [frontPath,thumbPath,backPath]=await Promise.all([
-  writeFront?officialWritePhoto(frontImage):card.front,
-  writeThumb?officialWritePhoto(frontImage,true,writeFront):card.thumb,
-  writeBack?officialWritePhoto(backImage):removeBack?null:card?.back||null
- ]);
- return {front:frontPath,thumb:thumbPath,back:backPath};
+ const candidatesFor=async side=>[...new Set((await sources).map(row=>row["source_"+side])
+  .filter(path=>path&&officialOwnPhoto(IMGB+path,path.split("/")[0])))];
+ const needsRecovery=card&&["front","back"].some(side=>
+  (side==="front"?!front:!back&&!removeBack)&&officialHasWatermark(card[side],"photo",1)
+  &&!officialOriginalPath(card["original_"+side]));
+ const sources=needsRecovery?api("POST","rpc/mypoca_catalog_photo_sources",{target:card.id}):[];
+ const face=async(side,replacement)=>{
+  const current=card?.[side]||null,original=card?.["original_"+side]||null;
+  if(side==="back"&&removeBack)return {path:null,original:null,image:null};
+  if(!replacement&&!current)return {path:null,original:null,image:null};
+  if(!replacement&&officialHasWatermark(current,"photo",2))return {path:current,original,image:null};
+  let image=replacement;
+  if(!image){
+   if(officialOriginalPath(original))image=await officialBitmap(await officialStorage("catalog-originals",original,"GET"));
+   else if(officialHasWatermark(current,"photo",1))image=await officialRecoverWatermarkSource(current,await candidatesFor(side));
+   else image=await officialBitmap(officialPhoto(current));
+  }
+  if(!image)return {path:current,original,image:null};
+  if(user!==meId()||!isAdmin())throw new Error("Tu sesión ha cambiado.");
+  const [path,backup]=await Promise.all([officialWritePhoto(image),!replacement&&original?original:officialStoreOriginal(image)]);
+  return {path,original:backup,image};
+ };
+ const [ahead,behind]=await Promise.all([face("front",front),face("back",back)]);
+ let thumb=card?.thumb||null;
+ if(ahead.image)thumb=await officialWritePhoto(ahead.image,true);
+ else if(officialHasWatermark(ahead.path,"photo",2)&&!officialHasWatermark(thumb,"thumb",2))
+  thumb=await officialWritePhoto(await officialBitmap(officialPhoto(ahead.path)),true,false);
+ return {front:ahead.path,thumb,back:behind.path,original_front:ahead.original,original_back:behind.original};
 }
 let officialWatermarkJob=null;
 function officialWatermarkPanel(){
  return `<div class="official-actions">
-  <button type="button" class="sec sm" data-watermark-start onclick="officialWatermarkArchive()" ${officialWatermarkJob?.running?"disabled":""}>Aplicar marca a fichas existentes</button>
+  <button type="button" class="sec sm" data-watermark-start onclick="officialWatermarkArchive()" ${officialWatermarkJob?.running?"disabled":""}>Actualizar marca de fichas existentes</button>
   <p class="mu" data-watermark-status role="status">${esc(officialWatermarkJob?.status||"")}</p>
- </div>`;
+ </div><div class="official-actions" data-watermark-originals>${officialWatermarkOriginalLinks(officialWatermarkJob)}</div>`;
+}
+function officialWatermarkOriginalLinks(job){
+ return (job?.unresolved||[]).slice(0,20).map(card=>officialLink(card.name,`officialGo('detail',${card.id})`)).join("");
 }
 function officialWatermarkStatus(job,status){
  job.status=status;
@@ -8187,17 +8272,19 @@ function officialWatermarkStatus(job,status){
  if(button)button.disabled=job.running;
  const label=document.querySelector("[data-watermark-status]");
  if(label)label.textContent=status;
+ const originals=document.querySelector("[data-watermark-originals]");
+ if(originals&&!job.running)originals.innerHTML=officialWatermarkOriginalLinks(job);
 }
 async function officialWatermarkArchive(){
  if(!isAdmin()||officialWatermarkJob?.running)return;
- const user=meId(),job={running:true,status:""};
+ const user=meId(),job={running:true,status:"",unresolved:[]};
  officialWatermarkJob=job;
  officialWatermarkStatus(job,"Buscando fichas pendientes…");
- let cursor=0,done=0,failed=0;
+ let cursor=0,done=0,failed=0,needsOriginal=0;
  try{
   while(isAdmin()&&user===meId()){
-   const page=await api("GET",officialQuery("cards",{select:"id,front,thumb,back",order:"id.asc",limit:12,id:"gt."+cursor,
-    or:"(front.not.like.photo/v1/*,thumb.not.like.thumb/v1/*,back.not.like.photo/v1/*)"}));
+   const page=await api("GET",officialQuery("cards",{select:"id,name,front,thumb,back,original_front,original_back",order:"id.asc",limit:12,id:"gt."+cursor,
+    or:"(front.not.like.photo/v2/*,thumb.not.like.thumb/v2/*,back.not.like.photo/v2/*)"}));
    if(!page.length)break;
    for(const card of page){
     if(!isAdmin()||user!==meId())return;
@@ -8205,21 +8292,98 @@ async function officialWatermarkArchive(){
     try{
      const photos=await officialPrepareCardPhotos(card,user);
      if(!isAdmin()||user!==meId())return;
-     // Evita reemplazar fotos que la creadora cambió mientras se procesaba la tanda.
-     const filter={id:"eq."+card.id,front:"eq."+card.front,thumb:"eq."+card.thumb,back:card.back?"eq."+card.back:"is.null"};
-     const rows=await api("PATCH",officialQuery("cards",filter),photos,{Prefer:"return=representation"});
-     if(rows?.length){done++;officialInvalidate()}
-     else failed++;
+     const incomplete=!officialHasWatermark(photos.front,"photo",2)||
+      (!!photos.back&&!officialHasWatermark(photos.back,"photo",2));
+     if(incomplete){needsOriginal++;job.unresolved.push({id:card.id,name:card.name})}
+     if(photos.front!==card.front||photos.back!==card.back||photos.thumb!==card.thumb){
+      // Conserva los cambios de otra pestaña durante el procesamiento.
+      const match=path=>path?"eq."+path:"is.null";
+      const filter={id:"eq."+card.id,front:match(card.front),thumb:match(card.thumb),back:match(card.back),
+       original_front:match(card.original_front),original_back:match(card.original_back)};
+      const rows=await api("PATCH",officialQuery("cards",filter),photos,{Prefer:"return=representation"});
+      if(rows?.length){done++;officialInvalidate()}
+      else failed++;
+     }
     }catch(e){failed++}
     officialWatermarkStatus(job,`${done} actualizadas${failed?` · ${failed} pendientes de reintentar`:""}. Procesando…`);
    }
    if(page.length<12)break;
   }
   if(user!==meId())return;
-  const summary=done?`Marca aplicada a ${done} ${done===1?"ficha":"fichas"}.`:"Todas las fichas ya tienen la marca.";
-  officialWatermarkStatus(job,failed?`${done} actualizadas. ${failed} pendientes. Vuelve a pulsar el botón para reintentar.`:summary);
+  const results=[];
+  if(done)results.push(`Marca actualizada en ${done} ${done===1?"ficha":"fichas"}.`);
+  if(needsOriginal)results.push(`${needsOriginal} ${needsOriginal===1?"ficha necesita":"fichas necesitan"} una foto original en Editar ficha.`);
+  if(failed)results.push(`${failed} pendientes de reintentar.`);
+  officialWatermarkStatus(job,results.join(" ")||"Todas las fichas ya tienen la marca actual.");
  }catch(e){officialWatermarkStatus(job,`${done} actualizadas. ${officialError(e)}`)}
  finally{job.running=false;officialWatermarkStatus(job,job.status)}
+}
+
+function officialInstagramUrl(value){
+ const text=String(value||"").trim();
+ if(!text)return "";
+ const match=/^(?:(?:https?:\/\/)?(?:www\.)?instagram\.com\/|@)?([a-z0-9._]{1,30})\/?$/i.exec(text);
+ if(!match||!/[a-z0-9]/i.test(match[1]))return "";
+ return "https://www.instagram.com/"+match[1]+"/";
+}
+function officialMemberBiography(group,member){
+ const key=officialMemberKey(member),bio=group.member_profiles?.[key]||{};
+ const photo=officialPhoto(group.member_photos?.[key]),instagram=officialInstagramUrl(bio.instagram);
+ const memberships=mergeCatalogTags([group.name],bio.affiliations||[]);
+ return `<section class="official-member-bio" aria-label="Perfil de ${esc(member)}">
+  <div class="official-member-bio-media">
+   ${photo?`<img src="${esc(photo)}" alt="${esc(member)}" decoding="async">`:
+    `<span aria-hidden="true">${esc(member.slice(0,2).toUpperCase())}</span>`}
+  </div>
+  <div class="official-member-bio-content">
+   ${bio.real_name||bio.korean_name||bio.birth_date?`<dl class="official-member-facts">
+    ${bio.real_name?`<div><dt>Nombre real</dt><dd>${esc(bio.real_name)}</dd></div>`:""}
+    ${bio.korean_name?`<div><dt>Nombre en coreano</dt><dd lang="ko">${esc(bio.korean_name)}</dd></div>`:""}
+    ${bio.birth_date?`<div><dt>Nacimiento</dt><dd><time datetime="${esc(bio.birth_date)}">${esc(officialEraDate(bio.birth_date))}</time></dd></div>`:""}
+   </dl>`:""}
+   <div class="official-member-affiliations">${memberships.map(name=>`<span>${esc(name)}</span>`).join("")}</div>
+   ${instagram||isAdmin()?`<div class="official-actions">
+    ${instagram?`<a class="sec sm official-member-instagram" href="${esc(instagram)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">${SOC.ig.svg}</span> Instagram</a>`:""}
+    ${isAdmin()?officialLink("Editar perfil del miembro","officialOpenMemberEditor("+group.id+",true)"):""}
+   </div>`:""}
+  </div></section>`;
+}
+function officialOpenMemberEditor(group,activeMember=false){
+ officialOpen({view:"memberEdit",group,member:activeMember?officialLocation.member:null,back:officialLocation});
+}
+async function officialMemberEditor(node,location,live){
+ const group=await officialOne("groups",location.group,"id,name,members,member_photos,member_profiles");
+ if(!live())return;
+ const member=group.members?.find(item=>officialMemberKey(item)===officialMemberKey(location.member||""))||group.members?.[0];
+ if(!member){node.innerHTML='<p class="mu">Añade miembros desde Editar grupo para crear sus perfiles.</p>';return}
+ const key=officialMemberKey(member),bio=group.member_profiles?.[key]||{},photo=officialPhoto(group.member_photos?.[key]);
+ node.innerHTML=`<p class="mu">${esc(group.name)}</p><form class="official-form" onsubmit="officialSaveMemberProfile(event)">
+  <label class="official-field">Miembro<select name="member" onchange="officialSwitchMember(this)">
+   ${group.members.map(name=>`<option value="${esc(name)}" ${name===member?"selected":""}>${esc(name)}</option>`).join("")}</select></label>
+  ${photo?`<img class="official-member-edit-image" src="${esc(photo)}" alt="${esc(member)}" decoding="async">`:""}
+  ${officialInput("Nombre real","real_name",bio.real_name,100)}
+  ${officialInput("Nombre en coreano","korean_name",bio.korean_name,100)}
+  ${officialInput("Fecha de nacimiento","birth_date",bio.birth_date,10,"date")}
+  ${officialInput("Otros grupos o subunidades (separados por comas)","affiliations",(bio.affiliations||[]).join(", "),980)}
+  ${officialInput("Instagram (usuario o enlace)","instagram",bio.instagram,100)}
+  <button class="pri" type="submit">Guardar perfil</button><p class="mu" data-form-status role="status"></p></form>`;
+}
+function officialSwitchMember(select){
+ officialOpen({...officialLocation,member:select.value});
+}
+function officialSaveMemberProfile(event){
+ event.preventDefault();
+ const form=event.currentTarget,location=officialLocation;
+ const {member,affiliations,...profile}=officialFields(form,["member","real_name","korean_name","birth_date","affiliations","instagram"]);
+ return officialFormBusy(form,async()=>{
+  const url=officialInstagramUrl(profile.instagram);
+  if(profile.instagram&&!url)throw new Error("Elige una cuenta de Instagram válida.");
+  profile.instagram=url;
+  profile.affiliations=mergeCatalogTags([],affiliations.split(",")).slice(0,12);
+  await api("POST","rpc/mypoca_catalog_save_member_profile",{group_key:location.group,member_name:member,profile});
+  officialInvalidate();
+  if(form.isConnected){officialOpen({...location,member});toast("Perfil guardado.")}
+ });
 }
 
 startAvailableApp();
