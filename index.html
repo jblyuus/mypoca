@@ -1257,6 +1257,10 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .official-album-header img{width:86px;aspect-ratio:1;object-fit:contain;border-radius:10px;background:var(--tint)}
 .official-album-header p{margin:0 0 6px}
 .official-album-header button{margin-top:7px}
+.official-chronology{margin:14px 0 20px}
+.official-chronology header{border-bottom:1px solid var(--line);padding:0 0 8px}
+.official-chronology h3{margin:0;line-height:1.2;overflow-wrap:anywhere}
+.official-chronology header p{margin:4px 0 0}
 .official-detail-tags .ctags{justify-content:flex-start;margin-top:8px;gap:5px}
 .official-detail-tags .ctag{font-size:12px;padding:3px 9px}
 @media(min-width:660px){.official-origins{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -3962,9 +3966,9 @@ async function downloadWishlistPoster(){
 }
 
 function wishItemKind(item=cur){return item?wishlistPieceKind(item):wtab}
-function editW(id){officialImport=null;
+function editW(id,prefill,draft){officialImport=draft||null;
  cur=id?S.wish.find(i=>i.id==id):null;
- const i=cur||{},kind=wishItemKind(),card=kind!=="prod";
+ const i=cur||prefill||{},kind=prefill?orderPieceKind(i):wishItemKind(),card=kind!=="prod";
  img=i.img||"";imgBig="";fG=i.grupo||"";fA=i.artist||"";fU=i.unit||"";
  fE=card?i.era||"":"";fO=i.go||"";fT=[...(i.tags||[])];pkDel={};
  const title=kind==="prod"?(cur?"Editar artículo deseado":"Nuevo artículo deseado"):`${cur?"Editar":"Nueva"} ${kind==="postcard"?"postcard":"photocard"} deseada`;
@@ -3981,7 +3985,7 @@ function editW(id){officialImport=null;
  <div class="fs"><label>GO (group order)</label><div id="pw_o">${goPickHtml()}</div></div>
  <div class="fs"><label>Tags</label><div id="pw_t">${pickHtml("t")}</div></div>
  <div class="fs"><label for="w_d">Detalles</label><textarea id="w_d" rows="3" placeholder="Álbum, regalo de preventa, etc.">${esc(i.det)}</textarea></div>
- <div class="fbar">${officialSaveControl("okW",!cur,kind)}<button class="sec" onclick="closeM()">Cancelar</button>${cur?`<button class="sec" onclick="toItem()">Ya la pedí</button><button class="sec" style="margin-left:auto" onclick="delW()">Borrar</button>`:""}</div></div>`);
+ <div class="fbar">${officialSaveControl("okW",!cur&&!prefill,kind)}<button class="sec" onclick="${prefill?"officialCancelImport()":"closeM()"}">Cancelar</button>${cur?`<button class="sec" onclick="toItem()">Ya la pedí</button><button class="sec" style="margin-left:auto" onclick="delW()">Borrar</button>`:""}</div></div>`);
  $("sheet").scrollTop=0;
 }
 function okW(share=false){if(!officialContributionAllowed(share))return;
@@ -3991,11 +3995,11 @@ function okW(share=false){if(!officialContributionAllowed(share))return;
  const o={name,grupo:fG,artist:okM(fA),unit:okM(fU),era:kind!=="prod"?okEra(fE):"",go:fO,
   tags:[...fT],det:$("w_d").value.trim(),img,imgBack:kind==="pc"?reversePhoto():"",type,kind:kind==="prod"?"misc":kind};
  const created=!cur,item=cur?Object.assign(cur,o):{id:String(Date.now()),...o};
- if(created)S.wish.push(item);
+ if(created){officialImportFinish(item);S.wish.push(item)}
  finishPieceSave(item,"wish",created,share);
 }
 function delW(){if(confirm("¿Borrar de la wishlist?")){S.wish=S.wish.filter(i=>i!==cur);save();closeM();render()}}
-function toItem(){const id=String(Date.now());S.items.push({id,name:cur.name,grupo:cur.grupo,artist:cur.artist||"",unit:cur.unit||"",era:cur.era||"",go:cur.go||"",tags:[...(cur.tags||[])],type:wishlistPieceType(cur),det:cur.det,country:"Corea",box:"",status:"Pendiente",price:0,img:cur.img,imgBack:cur.imgBack||""});if(cur.catalogId)Object.assign(S.items.at(-1),{catalogId:cur.catalogId,catalogFingerprint:cur.catalogFingerprint,catalogVersion:cur.catalogVersion,catalogNotes:cur.catalogNotes,catalogBack:cur.catalogBack});binderMoveReference("wish:"+cur.id,"order:"+id);officialMoveOutbox(cur.id,id);S.wish=S.wish.filter(i=>i!==cur);save();closeM();go("sin")}
+function toItem(){const id=String(Date.now());S.items.push({id,name:cur.name,grupo:cur.grupo,artist:cur.artist||"",unit:cur.unit||"",era:cur.era||"",go:cur.go||"",tags:[...(cur.tags||[])],type:wishlistPieceType(cur),det:cur.det,country:"Corea",box:"",status:"Pendiente",price:0,img:cur.img,imgBack:cur.imgBack||""});if(cur.catalogId)Object.assign(S.items.at(-1),{catalogId:cur.catalogId,catalogFingerprint:cur.catalogFingerprint,catalogVersion:cur.catalogVersion,catalogNotes:cur.catalogNotes,catalogFront:cur.catalogFront,catalogBack:cur.catalogBack,personalFront:cur.personalFront,personalBack:cur.personalBack});binderMoveReference("wish:"+cur.id,"order:"+id);officialMoveOutbox(cur.id,id);S.wish=S.wish.filter(i=>i!==cur);save();closeM();go("sin")}
 
 /* ===== Artistas y units (cada uno pertenece a UN solo grupo) ===== */
 function AR(){return S.artists=S.artists||[]}
@@ -5266,7 +5270,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.86",VK="mypoca-ver";
+const APP_VER="1.87",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -6723,7 +6727,7 @@ function officialEntry(){
  </button>`;
 }
 function officialPhoto(path){
- return typeof path==="string"&&/^(?:(?:thumb|photo)\/(?:v[12]\/)?|(?:group|member|era)\/)[a-f0-9]{64}\.jpg$/.test(path)
+ return typeof path==="string"&&/^(?:(?:thumb|photo)\/(?:v[123]\/)?|(?:group|member|era)\/)[a-f0-9]{64}\.jpg$/.test(path)
   ? SB+"/storage/v1/object/public/catalog-photos/"+path : "";
 }
 function isOfficialPhotoUrl(src){
@@ -6941,7 +6945,8 @@ async function officialOpen(location){
    const empty=location.search?"No encontramos photocards que coincidan.":"Todavía no hay photocards aprobadas en esta sección.";
    const fields="id,name,member,unit,thumb"+(memberView?",mypoca_catalog_origins(name)":"");
    await Promise.all([
-    officialList(node,"cards",{select:fields,group_id:"eq."+location.group,...filter,...search},"cards",empty,memberView),
+    originId?officialList(node,"cards",{select:fields,group_id:"eq."+location.group,...filter,...search},"cards",empty,memberView):
+     officialChronologicalCards(node,location,empty,memberView),
     memberView?officialMemberOriginFilter(node,location):null
    ]);
   }else if(location.view==="detail"){
@@ -6975,6 +6980,7 @@ function officialDetail(node,card){
  <div class="official-detail-tags">${wishlistTags(card.tags)}</div>
  <div class="official-actions official-detail-actions">${officialLink("Agregar a Pedidos","officialAdd('ped')","pri")}
  ${officialLink("Agregar a Colección","officialAdd('col')","sec")}
+ ${officialLink("Agregar a Wishlist","officialAdd('wish')","sec")}
  ${allItems().some(item=>officialIsLibraryCard(item)&&!item.catalogId)?officialLink("Vincular copia guardada","officialOpen({view:'linkCopy',card:$('official-body').card,back:officialLocation})"):""}
  ${isAdmin()?officialLink("Editar ficha","officialEditDetail()"):""}</div></div></div>`;
 }
@@ -7004,8 +7010,9 @@ function officialAdd(section){
   era:era?.id||refs.era.id,tags:card.tags,type:"PC",img:front,imgBack:officialPhoto(card.back),
   country:"Corea",box:"",status:"Pendiente",price:"",det:""
  };
- const draft={group:groupName,refs,eraId:piece.era,origin,catalogId:card.id,version:card.version,notes:card.notes,back:card.back};
+ const draft={group:groupName,refs,eraId:piece.era,origin,catalogId:card.id,version:card.version,notes:card.notes,front:card.front,back:card.back};
  if(section==="ped")edit(null,piece,draft);
+ else if(section==="wish")editW(null,piece,draft);
  else editCol(null,piece,draft);
 }
 function officialImportMember(id){
@@ -7028,7 +7035,7 @@ function officialImportFinish(piece){
   const origin=officialImport.origin,era=eraById(piece.era);
   if(era)officialApplyEraMetadata(era,{id:origin.id,cover:origin.cover_photo,date:origin.released});
  }
- Object.assign(piece,{catalogId,catalogVersion:officialImport.version,catalogNotes:officialImport.notes,catalogBack:officialPhoto(officialImport.back)});
+ Object.assign(piece,{catalogId,catalogVersion:officialImport.version,catalogNotes:officialImport.notes,catalogFront:officialPhoto(officialImport.front),catalogBack:officialPhoto(officialImport.back)});
 }
 function officialChoose(node,location){
  const search=catalogKey(location.search);
@@ -7117,7 +7124,7 @@ async function officialResize(image,limit,maxBytes,mark=false){
  throw new Error("La imagen es demasiado grande. Prueba con una foto más pequeña.");
 }
 async function officialWritePhoto(image,thumb=false,mark=true){
- return officialUploadImage(image,thumb?"thumb/v2":"photo/v2",thumb?300:840,thumb?20000:75000,mark);
+ return officialUploadImage(image,thumb?"thumb/v3":"photo/v3",thumb?300:840,thumb?20000:75000,mark);
 }
 async function officialUploadImage(image,folder,limit,maxBytes,mark=false){
  const file=await officialResize(image,limit,maxBytes,mark);
@@ -7140,6 +7147,7 @@ function officialFormBusy(form,work){
 function officialSend(event){
  event.preventDefault();
  const form=event.currentTarget,piece=officialLocation.piece,user=meId();
+ const frontPhoto=piece.personalFront||piece.img,backPhoto=piece.personalBack||piece.imgBack;
  const fields=officialFields(form,["name","group_name","member","unit","origin","tags"]);
  fields.tags=officialPickedTags(form);
  const hasBack=new FormData(form).has("back");
@@ -7147,7 +7155,7 @@ function officialSend(event){
   if(!fields.name||!fields.group_name)throw new Error("Elige un nombre y un grupo para el aporte.");
   // Conserva la misma clave al reintentar. No duplica el aporte si se pierde la respuesta.
   const id=form.dataset.submission||=crypto.randomUUID();
-  const source=officialOwnPhoto(piece.img,user),back=hasBack?officialOwnPhoto(piece.imgBack,user):null;
+  const source=officialOwnPhoto(frontPhoto,user),back=hasBack?officialOwnPhoto(backPhoto,user):null;
   if(source&&(!hasBack||back)){
    const ids=await api("POST","rpc/mypoca_catalog_submit_saved",{batch:[{...fields,id,source_front:source,source_back:back}]});
    if(!ids?.includes(id))throw new Error("No se confirmó el aporte.");
@@ -7158,8 +7166,8 @@ function officialSend(event){
   const params={select:"id",id:"eq."+id,limit:1};
   const [saved]=await officialRead("submissions",params,true);
   if(!saved){
-   const front=await officialResize(await officialBitmap(piece.img),840,75000);
-   const back=hasBack?await officialResize(await officialBitmap(piece.imgBack),840,75000):null;
+   const front=await officialResize(await officialBitmap(frontPhoto),840,75000);
+   const back=hasBack?await officialResize(await officialBitmap(backPhoto),840,75000):null;
    if(user!==meId())throw new Error("Tu sesión ha cambiado.");
    await officialStorage("catalog-submissions",base+"front.jpg","POST",front);
    if(back)await officialStorage("catalog-submissions",base+"back.jpg","POST",back);
@@ -7303,6 +7311,7 @@ async function officialEditor(node,location,live){
  ${officialTagPicker(source.tags)}
  <label class="official-field">Información adicional<textarea name="notes" rows="3" maxlength="700">${esc(source.notes||"")}</textarea></label>
  ${submission?.inventory?'<label class="official-check"><input type="checkbox" required> Tengo permiso para publicar las imágenes de esta ficha.</label>':""}
+ <p class="mu">Guardar aquí publica la ficha en el catálogo. Cada persona elige si también quiere guardarla en su biblioteca.</p>
  <p class="mu">Si el grupo es nuevo, quedará como borrador. Puedes mostrarlo desde Gestionar grupos.</p>
  <div class="official-actions"><button type="submit" class="pri">${card?"Guardar cambios":"Guardar ficha aprobada"}</button>
  ${submission?officialLink("Rechazar","officialResolve()"):""}</div>
@@ -7799,12 +7808,8 @@ function officialApplyLibraryUpdate(item,update){
  if(!era&&m.origin){era={id:nid(),name:m.origin,group:groupName,img:""};ER().push(era)}
  if(era)officialApplyEraMetadata(era,{id:m.origin_id,cover:m.origin_cover,date:m.origin_date});
 
- // Conserva la foto del frente, los datos personales y las referencias del binder.
- if(Object.hasOwn(m,"back")){
-  const back=officialPhoto(m.back);
-  if(!item.imgBack||item.imgBack===item.catalogBack||isOfficialPhotoUrl(item.imgBack))item.imgBack=back;
-  item.catalogBack=back;
- }
+ // La biblioteca muestra las fotos publicadas y conserva las fotos personales para el respaldo.
+ officialApplyLibraryMedia(item,m);
  if(Object.hasOwn(m,"notes"))item.catalogNotes=m.notes||"";
  Object.assign(item,{catalogId:update.card_id,catalogFingerprint:update.fingerprint,catalogVersion:m.version,
   name:m.name,grupo:groupName,artist:officialLibraryArtist(groupName,m.member,"artist"),
@@ -8087,7 +8092,7 @@ function officialUseLibraryCopy(index){
  officialApplyLibraryUpdate(item,{card_id:card.id,fingerprint:null,metadata:{
   name:card.name,group:card.mypoca_catalog_groups.name,member:card.member,unit:card.unit,
   origin:origin.name,origin_id:origin.id,origin_cover:origin.cover_photo,origin_date:origin.released,
-  notes:card.notes,back:card.back,tags:card.tags,version:card.version
+  notes:card.notes,front:card.front,back:card.back,tags:card.tags,version:card.version
  }});
  save(false,false);
  schedPub();
@@ -8165,7 +8170,7 @@ function officialDrawWatermark(ctx,width,height){
  if(size<6)return;
  const y=height*.81;
  ctx.save();
- ctx.font=`italic 600 ${size}px Georgia, serif`;
+ ctx.font=`600 ${size}px Verdana, system-ui, sans-serif`;
  ctx.textAlign="center";
  ctx.textBaseline="middle";
  ctx.lineJoin="round";
@@ -8226,32 +8231,35 @@ async function officialRecoverWatermarkSource(markedPath,candidates){
  return match;
 }
 async function officialPrepareCardPhotos(card,user,front=null,back=null,removeBack=false){
- const candidatesFor=async side=>[...new Set((await sources).map(row=>row["source_"+side])
-  .filter(path=>path&&officialOwnPhoto(IMGB+path,path.split("/")[0])))];
- const needsRecovery=card&&["front","back"].some(side=>
-  (side==="front"?!front:!back&&!removeBack)&&officialHasWatermark(card[side],"photo",1)
-  &&!officialOriginalPath(card["original_"+side]));
- const sources=needsRecovery?api("POST","rpc/mypoca_catalog_photo_sources",{target:card.id}):[];
+ let sources;
+ const candidatesFor=async side=>{
+  sources ||= api("POST","rpc/mypoca_catalog_photo_sources",{target:card.id});
+  return [...new Set((await sources).map(row=>row["source_"+side])
+   .filter(path=>path&&officialOwnPhoto(IMGB+path,path.split("/")[0])))];
+ };
  const face=async(side,replacement)=>{
   const current=card?.[side]||null,original=card?.["original_"+side]||null;
   if(side==="back"&&removeBack)return {path:null,original:null,image:null};
   if(!replacement&&!current)return {path:null,original:null,image:null};
-  if(!replacement&&officialHasWatermark(current,"photo",2))return {path:current,original,image:null};
-  let image=replacement;
+  if(!replacement&&officialHasWatermark(current,"photo",3))return {path:current,original,image:null};
+  let image=replacement,haveBackup=false;
+  if(!image&&officialOriginalPath(original)){
+   try{image=await officialBitmap(await officialStorage("catalog-originals",original,"GET"));haveBackup=true}catch(e){}
+  }
   if(!image){
-   if(officialOriginalPath(original))image=await officialBitmap(await officialStorage("catalog-originals",original,"GET"));
-   else if(officialHasWatermark(current,"photo",1))image=await officialRecoverWatermarkSource(current,await candidatesFor(side));
-   else image=await officialBitmap(officialPhoto(current));
+   const legacy=officialHasWatermark(current,"photo",1)||officialHasWatermark(current,"photo",2);
+   image=legacy?await officialRecoverWatermarkSource(current,await candidatesFor(side)):
+    await officialBitmap(officialPhoto(current));
   }
   if(!image)return {path:current,original,image:null};
   if(user!==meId()||!isAdmin())throw new Error("Tu sesión ha cambiado.");
-  const [path,backup]=await Promise.all([officialWritePhoto(image),!replacement&&original?original:officialStoreOriginal(image)]);
+  const [path,backup]=await Promise.all([officialWritePhoto(image),haveBackup?original:officialStoreOriginal(image)]);
   return {path,original:backup,image};
  };
  const [ahead,behind]=await Promise.all([face("front",front),face("back",back)]);
  let thumb=card?.thumb||null;
  if(ahead.image)thumb=await officialWritePhoto(ahead.image,true);
- else if(officialHasWatermark(ahead.path,"photo",2)&&!officialHasWatermark(thumb,"thumb",2))
+ else if(officialHasWatermark(ahead.path,"photo",3)&&!officialHasWatermark(thumb,"thumb",3))
   thumb=await officialWritePhoto(await officialBitmap(officialPhoto(ahead.path)),true,false);
  return {front:ahead.path,thumb,back:behind.path,original_front:ahead.original,original_back:behind.original};
 }
@@ -8284,7 +8292,7 @@ async function officialWatermarkArchive(){
  try{
   while(isAdmin()&&user===meId()){
    const page=await api("GET",officialQuery("cards",{select:"id,name,front,thumb,back,original_front,original_back",order:"id.asc",limit:12,id:"gt."+cursor,
-    or:"(front.not.like.photo/v2/*,thumb.not.like.thumb/v2/*,back.not.like.photo/v2/*)"}));
+    or:"(front.not.like.photo/v3/*,thumb.not.like.thumb/v3/*,back.not.like.photo/v3/*)"}));
    if(!page.length)break;
    for(const card of page){
     if(!isAdmin()||user!==meId())return;
@@ -8292,9 +8300,11 @@ async function officialWatermarkArchive(){
     try{
      const photos=await officialPrepareCardPhotos(card,user);
      if(!isAdmin()||user!==meId())return;
-     const incomplete=!officialHasWatermark(photos.front,"photo",2)||
-      (!!photos.back&&!officialHasWatermark(photos.back,"photo",2));
-     if(incomplete){needsOriginal++;job.unresolved.push({id:card.id,name:card.name})}
+     const missing=[
+      !officialHasWatermark(photos.front,"photo",3)?"frente":"",
+      photos.back&&!officialHasWatermark(photos.back,"photo",3)?"reverso":""
+     ].filter(Boolean);
+     if(missing.length){needsOriginal++;job.unresolved.push({id:card.id,name:card.name+" · "+missing.join(" y ")})}
      if(photos.front!==card.front||photos.back!==card.back||photos.thumb!==card.thumb){
       // Conserva los cambios de otra pestaña durante el procesamiento.
       const match=path=>path?"eq."+path:"is.null";
@@ -8315,6 +8325,7 @@ async function officialWatermarkArchive(){
   if(needsOriginal)results.push(`${needsOriginal} ${needsOriginal===1?"ficha necesita":"fichas necesitan"} una foto original en Editar ficha.`);
   if(failed)results.push(`${failed} pendientes de reintentar.`);
   officialWatermarkStatus(job,results.join(" ")||"Todas las fichas ya tienen la marca actual.");
+  if(done)officialSyncLibrary(true);
  }catch(e){officialWatermarkStatus(job,`${done} actualizadas. ${officialError(e)}`)}
  finally{job.running=false;officialWatermarkStatus(job,job.status)}
 }
@@ -8384,6 +8395,59 @@ function officialSaveMemberProfile(event){
   officialInvalidate();
   if(form.isConnected){officialOpen({...location,member});toast("Perfil guardado.")}
  });
+}
+
+async function officialChronologicalCards(node,location,empty,memberView){
+ node.rows=[];
+ node.insertAdjacentHTML("beforeend",'<div data-official-list></div><div data-official-more role="status"></div>');
+ const list=node.querySelector("[data-official-list]"),more=node.querySelector("[data-official-more]");
+ let cursor=null,grid=null;
+ more.more=async()=>{
+  more.innerHTML='<p class="mu">Cargando…</p>';
+  try{
+   const page=await api("POST","rpc/mypoca_catalog_chronological_cards",{
+    target_group:location.group,selected_member:location.member||"",search:location.search||"",
+    after_origin:cursor?.origin_id||null,after_released:cursor?.released||null,after_card:cursor?.id||null
+   });
+   if(!officialPageIsCurrent(node))return;
+   for(const row of page.slice(0,officialPageSize)){
+    if(cursor?.origin_id!==row.origin_id){
+     const origin=row.mypoca_catalog_origins;
+     const section=document.createElement("section");
+     section.className="official-chronology";
+     section.innerHTML=`<header><h3>${esc(origin.name)}</h3><p class="mu">
+      ${esc([officialOriginLabels[origin.kind],officialEraDate(row.released)].filter(Boolean).join(" · "))}</p></header><div class="official-grid"></div>`;
+     list.append(section);
+     grid=section.lastElementChild;
+    }
+    grid.insertAdjacentHTML("beforeend",officialRows("cards",[row],node.rows.length,memberView));
+    node.rows.push(row);
+    cursor=row;
+   }
+   more.innerHTML=page.length>officialPageSize?officialLink("Cargar más","this.parentElement.more()"):
+    node.rows.length?"":`<p class="mu official-empty">${esc(empty)}</p>`;
+  }catch(e){
+   if(officialPageIsCurrent(node))more.innerHTML=`<p class="mu">${esc(officialError(e))}</p>`+officialLink("Reintentar","this.parentElement.more()");
+  }
+ };
+ await more.more();
+}
+function officialApplyLibraryMedia(item,metadata){
+ for(const face of ["front","back"]){
+  if(!Object.hasOwn(metadata,face))continue;
+  const imageKey=face==="front"?"img":"imgBack",catalogField=face==="front"?"catalogFront":"catalogBack";
+  const originalKey=face==="front"?"personalFront":"personalBack";
+  const path=metadata[face],published=officialPhoto(path),current=item[imageKey]||"";
+  const marked=officialHasWatermark(path,"photo",1)||officialHasWatermark(path,"photo",2)||officialHasWatermark(path,"photo",3);
+  if(!published&&face==="back"){
+   if(current===item[catalogField]||isOfficialPhotoUrl(current))item[imageKey]=item[originalKey]||"";
+   item[catalogField]="";
+  }else if(published&&(marked||!current||isOfficialPhotoUrl(current))){
+   if(current&&!isOfficialPhotoUrl(current)&&current!==item[catalogField])item[originalKey]=current;
+   item[imageKey]=published;
+   item[catalogField]=published;
+  }
+ }
 }
 
 startAvailableApp();
