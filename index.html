@@ -5411,7 +5411,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.97",VK="mypoca-ver";
+const APP_VER="1.98",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -7790,7 +7790,9 @@ async function officialSelectCommunityGroup(form,label){
    if(!form.catalogRoster.has(key))form.catalogRoster.set(key,{previous:name,registered:false,name});
   }
   officialPaintCommunityRoster(form);
-  status.textContent="Grupo seleccionado · "+label;
+  const total=form.catalogRoster.size;
+  status.textContent=total?`${label} · ${total} ${total===1?"miembro encontrado":"miembros encontrados"}`:
+   `${label} · Todavía no hay nombres de miembros disponibles.`;
  }catch(e){if(form.isConnected&&form.rosterRequest===request)status.textContent=officialError(e)}
 }
 function officialPaintCommunityRoster(form){
