@@ -1127,7 +1127,7 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .binder-inspector .binder-color-field{margin:8px 0}
 #sheet .binder-color-field input[type=color]{width:44px;height:34px;padding:2px}
 
-.official-entry{margin:14px 0 0;display:flex;align-items:center;gap:14px;text-align:left;width:100%;
+.official-entry{margin:0 0 12px;display:flex;align-items:center;gap:14px;text-align:left;width:100%;
  border:1px solid var(--line);border-radius:22px;padding:16px;background:var(--card);color:var(--tx);cursor:pointer}
 .official-entry-icon{display:grid;place-items:center;flex:0 0 44px;aspect-ratio:1;border-radius:15px;
  background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac)}
@@ -1137,8 +1137,33 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .official-entry small,.official-row small,.official-card small,.official-candidate small{display:block;color:var(--mu);font-size:12px;margin-top:3px;overflow-wrap:anywhere}
 .official-entry-arrow{font-size:24px;color:var(--ac)}
 .official-top,.official-actions,.official-tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.official-top{justify-content:space-between;margin-bottom:14px}
-.official-catalog h3,.official-catalog h4{overflow-wrap:anywhere}
+.official-top{margin-bottom:14px}
+.official-catalog{min-width:0;padding-bottom:20px}
+.official-catalog h2,.official-catalog h4{overflow-wrap:anywhere}
+#official-title{margin:0 0 14px;font-size:clamp(25px,5vw,36px);line-height:1.15}
+#official-title:focus:not(:focus-visible){outline:none}
+.official-tabs{flex-wrap:nowrap;overflow-x:auto;padding:3px 3px 7px;margin-inline:-3px;scrollbar-width:thin}
+.official-tabs button{flex:0 0 auto}
+.official-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.official-group-tile{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;min-width:0;
+ padding:10px;border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--tx);cursor:pointer;text-align:left}
+.official-group-tile:hover{border-color:var(--ac)}
+.official-group-tile strong{min-width:0;overflow-wrap:anywhere}
+.official-group-mark{display:grid;place-items:center;grid-column:1/-1;aspect-ratio:2;overflow:hidden;border-radius:11px;
+ background:radial-gradient(ellipse at 80% 15%,var(--tint),transparent 72%),var(--surface-soft);color:var(--ac);
+ font-family:"Morally Serif",Georgia,serif;font-size:clamp(23px,6vw,38px);line-height:1}
+.official-group-arrow{color:var(--ac);font-size:20px;line-height:1}
+.official-detail{display:grid;gap:14px;min-width:0}
+.official-detail-meta{min-width:0}
+@media(min-width:660px){
+ .official-groups{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .official-catalog .official-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px}
+ .official-detail{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:24px}
+ .official-detail .official-info{margin-top:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .official-catalog{animation:content-enter .26s var(--ease-out) backwards}
+}
 .official-notice{border:1px solid var(--line);border-radius:16px;padding:13px 15px;line-height:1.45;font-size:14px;
  background:color-mix(in srgb,var(--ac) 6%,transparent);margin:0 0 12px}
 .official-notice strong,.official-notice span{display:block}
@@ -1223,11 +1248,13 @@ const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 const TABS=[["ped",ic('<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'),"Pedidos"],["book",ic('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),"Collect Book"],["social",ic('<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 6a3 3 0 0 1 0 6m2 2a5 5 0 0 1 3 4v2"/>'),"Social"],["gas",ic('<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1"/>'),"Gastos"]];
 let ordersUnboxed=false;
 function go(t){
+ const leavingCatalog=tab==="book"&&bsec==="catalog";
+ if(leavingCatalog){officialLocation=null;bsec=null}
  if(t==="sin"||t==="ped")ordersUnboxed=t==="sin";
  if(t==="book")bsec=null;
  const next=t==="sin"?"ped":t,changed=next!==tab;
  tab=next;anim=true;render();
- if(changed)window.scrollTo({top:0,behavior:"instant"});
+ if(changed||leavingCatalog)window.scrollTo({top:0,behavior:"instant"});
  if(tab==="social")refreshSocial();
  if(tab==="perfil"){
   loadOwnFrameAccess();
@@ -1434,8 +1461,17 @@ function paintMainNav(){
  });
 }
 function render(){afFix();
+ if(bsec==="catalog"&&!auth){bsec=null;officialLocation=null;officialInvalidate()}
  paintMainNav();
- $("ttl").textContent=tab=="perfil"?"Perfil":tab=="book"?"Collect Book":TABS.find(t=>t[0]==tab)[2];$("fab").style.display=(tab=="perfil"||tab=="social"||(tab=="book"&&!bsec))?"none":"";{const p=S.profile||{};$("av").innerHTML=p.photo?`<img src="${p.photo}">`:`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>`}
+ const catalog=tab==="book"&&bsec==="catalog";
+ $("ttl").textContent=catalog?"Catálogo":tab=="perfil"?"Perfil":tab=="book"?"Collect Book":TABS.find(t=>t[0]==tab)[2];$("fab").style.display=(catalog||tab=="perfil"||tab=="social"||(tab=="book"&&!bsec))?"none":"";{const p=S.profile||{};$("av").innerHTML=p.photo?`<img src="${p.photo}">`:`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>`}
+ if(catalog){
+  const view=$("v");
+  if(view.dataset.view!=="catalog"){view.replaceChildren();view.dataset.pf="";view.className=""}
+  view.dataset.view="catalog";
+  anim=false;
+  return;
+ }
  let h="",hh="";
  if(tab=="social")h=socialTabHtml();
  if(tab=="ped"&&!ordersUnboxed){
@@ -1449,7 +1485,7 @@ function render(){afFix();
  }
  if(tab=="book"&&!bsec){
   const np=S.items.filter(i=>!home(i)).length,nc=ev().filter(home).length;
-  h=`<div class="hub"><button onclick="setS('ped')">${ic('<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>')}<b>Pedidos</b><span>${np} por llegar</span></button><button onclick="setS('col')">${ic('<rect x="7" y="3" width="13" height="17" rx="2.5"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/><path d="M13.5 8.5l1.1 2.2 2.4.35-1.75 1.7.4 2.4-2.15-1.15-2.15 1.15.4-2.4-1.75-1.7 2.4-.35z"/>')}<b>Colección</b><span>${nc} en casa</span></button></div>${officialEntry()}`;
+  h=`${officialEntry()}<div class="hub"><button onclick="setS('ped')">${ic('<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>')}<b>Pedidos</b><span>${np} por llegar</span></button><button onclick="setS('col')">${ic('<rect x="7" y="3" width="13" height="17" rx="2.5"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/><path d="M13.5 8.5l1.1 2.2 2.4.35-1.75 1.7.4 2.4-2.15-1.15-2.15 1.15.4-2.4-1.75-1.7 2.4-.35z"/>')}<b>Colección</b><span>${nc} en casa</span></button></div>`;
  }
  if(tab=="book"&&bsec){
   const col=bsec=="col",prod=btab=="prod",base=col?ev().filter(home):ev().filter(i=>!i.manual&&!home(i)),list=base.filter(i=>orderPieceKind(i)===btab&&(!gf||i.grupo==gf)&&afm(i)&&(!gof||i.go==gof));
@@ -4115,7 +4151,7 @@ function fvBTick(now){FVB.raf=0;const dt=Math.min(.05,(now-(FVB.t||now))/1000);F
 new MutationObserver(()=>{if(FVB.pend)return;FVB.pend=1;requestAnimationFrame(()=>{FVB.pend=0;fvBScan()})}).observe(document.documentElement,{childList:true,subtree:true});
 fvBScan();
 
-function closeM(){if($("official-body"))$("sheet").replaceChildren();officialImport=null;officialLocation=null;retBook=0;profileEditorReturn=null;$("modal").classList.remove("on");if(bkDirty){bkDirty=false;render()}}
+function closeM(){officialImport=null;retBook=0;profileEditorReturn=null;$("modal").classList.remove("on");if(bkDirty){bkDirty=false;render()}}
 let bkSrc="col",bkTab="pc",retBook=0,bkSc=0;
 function closeV(){const r=retBook;closeM();if(r){showBook();$("sheet").scrollTop=bkSc}}
 function showBook(src,tab){if(src)bkSrc=src;if(tab)bkTab=tab;
@@ -4138,6 +4174,7 @@ function finishPieceSave(item,section,isNew,share){
  if(share&&isNew&&animateCard)officialEnqueue(item,section);
  closeM();
  if(!animateCard){render();return}
+ officialLocation=null;
  tab=section==="wish"?"wish":"book";
  if(section==="wish")wtab="pc";
  else{btab="pc";bsec=home(item)?"col":"ped"}
@@ -4209,7 +4246,7 @@ function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object
 const home=i=>i.status=="En casa";
 function ev(){const a=[...S.items,...(S.col||[])],o=S.corder||[];if(!o.length)return a;const m=new Map(o.map((x,k)=>[x,k]));return a.map((x,k)=>[x,k]).sort((p,q)=>(m.has(p[0].id)?m.get(p[0].id):1e9+p[1])-(m.has(q[0].id)?m.get(q[0].id):1e9+q[1])).map(p=>p[0])}
 function applyOrderC(ids){const L=ev().map(x=>x.id),idx=[];L.forEach((id,k)=>{if(ids.includes(id))idx.push(k)});idx.forEach((k,n)=>{L[k]=ids[n]});S.corder=L}
-function setS(v){bsec=v;gf="";anim=true;render()}
+function setS(v){if(bsec==="catalog")officialLocation=null;bsec=v;gf="";anim=true;render()}
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
 function itemPhotoPicker(wishlist=false){
  return `<button id="pv" type="button" class="pvbox" style="width:100%;font:inherit" aria-label="Agregar foto" onclick="openPiecePhoto(${wishlist})">${img?`<img class="pvimg" src="${esc(img)}" alt="Foto de la pieza">`:`<span>＋ Agregar foto</span>`}</button>
@@ -5113,6 +5150,7 @@ var _sg=setG;setG=function(k){anim=true;_sg(k)};
   if(M._on&&!M.classList.contains("fresh")&&lastH&&h!==lastH&&!RM()&&SH.animate&&!SH.querySelector(".binder-decor-gallery"))SH.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"});
   lastH=h}).observe(SH,{childList:true});
  var _c=closeM;closeM=function(){
+  officialImport=null;
   if(M.classList.contains("closing")){clearTimeout(cmT);M.classList.remove("closing");return _c()}
   if(RM()||!M.classList.contains("on"))return _c();
   retBook=0;if(bkDirty){bkDirty=false;render()}
@@ -5134,7 +5172,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.76",VK="mypoca-ver";
+const APP_VER="1.77",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -5193,7 +5231,7 @@ async function initNews(){let seen=null;try{seen=localStorage.getItem(VK)}catch(
  if(!list.length){markVer();return}
  NEWSQ=list;setTimeout(tryNews,1100)}
 function tryNews(){if(!NEWSQ)return;
- if($("password-recovery").open||["wel","intro","modal","pubp"].some(i=>$(i).classList.contains("on"))){if(++newsTry<60)setTimeout(tryNews,1500);return}
+ if((tab==="book"&&bsec==="catalog")||$("password-recovery").open||["wel","intro","modal","pubp"].some(i=>$(i).classList.contains("on"))){if(++newsTry<60)setTimeout(tryNews,1500);return}
  showNews()}
 const NEWS_MARKS={bold:1,italic:2,underline:4};
 const NEWS_MAX_IMAGES=16;
@@ -6613,15 +6651,24 @@ async function officialOne(table,id,fields){
  if(!row)throw new Error("Esta ficha ya no está disponible.");
  return row;
 }
-function officialFrame(title,back){
- return `<section class="vw official-catalog">
- <header class="official-top"><button type="button" class="sec sm" onclick="officialBack()">${back?"‹ Volver":"‹ Collect Book"}</button>
- <button type="button" class="sec sm" onclick="closeM()" aria-label="Cerrar catálogo">Cerrar</button></header>
- <h3>${esc(title)}</h3><div id="official-body" aria-live="polite"><p class="mu">Cargando catálogo…</p></div></section>`;
+function officialFrame(title,back,route){
+ return `<section class="official-catalog" data-route="${esc(route)}" aria-labelledby="official-title">
+ <div class="official-top"><button type="button" class="sec sm" onclick="officialBack()">${back?"‹ Volver":"‹ Collect Book"}</button></div>
+ <h2 id="official-title" tabindex="-1">${esc(title)}</h2>
+ <div id="official-body"><p class="mu" role="status">Cargando catálogo…</p></div></section>`;
 }
 function officialBack(){
  if(officialLocation?.back)officialOpen(officialLocation.back);
- else closeM();
+ else go("book");
+}
+function officialPageIsCurrent(node){
+ return tab==="book"&&bsec==="catalog"&&node===$("official-body")&&meId()===officialIdentity;
+}
+function officialHeading(title){
+ const heading=$("official-title");
+ if(!heading)return;
+ heading.textContent=title;
+ if(!$("modal").classList.contains("on")&&!document.activeElement?.closest("#official-body"))heading.focus({preventScroll:true});
 }
 function officialLink(label,action,kind="sec sm"){
  return `<button type="button" class="${kind}" onclick="${action}">${esc(label)}</button>`;
@@ -6640,7 +6687,7 @@ function officialFilter(event){
  officialOpen({...officialLocation,search});
 }
 function officialTabs(id,section){
- return `<div class="official-tabs" aria-label="Secciones del grupo">${Object.entries(officialSections).map(([key,label])=>
+ return `<div class="official-tabs" role="group" aria-label="Secciones del grupo">${Object.entries(officialSections).map(([key,label])=>
   `<button type="button" class="ch ${key===section?"on":""}" aria-pressed="${key===section}" onclick="officialGroupTab(${id},'${key}')">${label}</button>`).join("")}</div>`;
 }
 function officialGroupTab(id,section){
@@ -6674,13 +6721,16 @@ function officialRows(view,rows,start){
     <strong>${esc(row.name)}</strong>${row.member||row.unit?`<small>${esc(row.member||row.unit)}</small>`:""}</button>`;
   }
   const name=typeof row==="string"?row:row.name;
+  if(view==="groups"||typeof row==="string")return `<button type="button" class="official-group-tile" onclick="${select}">
+   <span class="official-group-mark" aria-hidden="true">${esc(name.trim().slice(0,2).toUpperCase())}</span>
+   <strong>${esc(name)}</strong><span class="official-group-arrow" aria-hidden="true">›</span></button>`;
   const sub=view==="queue"?[row.group_name,row.member||row.unit,row.origin].filter(Boolean).join(" · "):row.released||"";
   return `<button type="button" class="official-row" onclick="${select}"><span><strong>${esc(name)}</strong>${sub?`<small>${esc(sub)}</small>`:""}</span><span aria-hidden="true">›</span></button>`;
  }).join("");
 }
 async function officialList(node,table,params,view,empty){
  node.rows=[];
- node.innerHTML+=`<div class="${view==="cards"?"official-grid":"official-list"}" data-official-list></div>
+ node.innerHTML+=`<div class="${view==="cards"?"official-grid":view==="groups"?"official-groups":"official-list"}" data-official-list></div>
  <div data-official-more role="status"></div>`;
  const list=node.querySelector("[data-official-list]"),more=node.querySelector("[data-official-more]");
  let cursor=null;
@@ -6690,7 +6740,7 @@ async function officialList(node,table,params,view,empty){
    const queue=view==="queue";
    const next=cursor?(queue?{or:`(created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id}))`}:{id:"gt."+cursor.id}):{};
    const page=await officialRead(table,{...params,...next,order:queue?"created_at.desc,id.desc":"id.asc",limit:officialPageSize+1},queue);
-   if(!node.isConnected||node!==$("official-body")||!$("modal").classList.contains("on"))return;
+   if(!officialPageIsCurrent(node))return;
    const rows=page.slice(0,officialPageSize);
    list.insertAdjacentHTML("beforeend",officialRows(view,rows,node.rows.length));
    node.rows.push(...rows);
@@ -6713,12 +6763,16 @@ async function officialOpen(location){
  if(!imgOn()){toast("Inicia sesión para abrir el catálogo.");return}
  if(officialIdentity!==meId()){officialInvalidate();officialIdentity=meId()}
  officialLocation=location;
- const titles={groups:"Catálogo",group:"Grupo",cards:"Photocards",detail:"Photocard",queue:"Panel del catálogo",
+ const titles={groups:"Grupos",group:"Grupo",cards:"Photocards",detail:"Photocard",queue:"Panel del catálogo",
   inventory:location.group?.group_name||"Inventario de mypoca",
   editor:location.card?"Editar photocard":"Revisar photocard",groupEdit:"Editar grupo",contribute:"Aportar una photocard",choose:"Elige una photocard"};
- openM(officialFrame(titles[location.view],location.back));
- $("sheet").scrollTop=0;
- const node=$("official-body"),live=()=>node===$("official-body")&&meId()===officialIdentity&&$("modal").classList.contains("on");
+ tab="book";
+ bsec="catalog";
+ render();
+ $("v").innerHTML=officialFrame(titles[location.view],location.back,location.view);
+ window.scrollTo({top:0,behavior:"instant"});
+ officialHeading(titles[location.view]);
+ const node=$("official-body"),live=()=>officialPageIsCurrent(node);
  try{
   const search=location.search?{name:"ilike.*"+location.search+"*"}:{};
   if(location.view==="groups"){
@@ -6730,12 +6784,12 @@ async function officialOpen(location){
    const group=await officialOne("groups",location.id,officialGroupFields);
    if(!live())return;
    const section=location.section||"members";
-   node.previousElementSibling.textContent=group.name;
+   officialHeading(group.name);
    node.innerHTML=officialTabs(group.id,section);
    if(section==="info")node.innerHTML+=`<div class="official-info">${kv("Agencia",group.agency)+kv("Debut",group.debut)}<p>${esc(group.info||"Pronto habrá más información de este grupo.")}</p></div>`;
    else if(section==="members"){
     node.rows=group.members||[];
-    node.innerHTML+=`<div class="official-list">${officialRows("group",node.rows,0)}</div>
+    node.innerHTML+=`<div class="official-groups">${officialRows("group",node.rows,0)}</div>
      ${officialLink("Ver todas las photocards","officialAllCards()")}`;
    }else{
     node.innerHTML+=officialSearchForm(location.search,"Buscar "+officialSections[section].toLowerCase());
@@ -6744,7 +6798,7 @@ async function officialOpen(location){
   }else if(location.view==="cards"){
    const source=location.origin?await officialOne("origins",location.origin,"id,name"):null;
    if(!live())return;
-   node.previousElementSibling.textContent=source?.name||location.member||"Todas las photocards";
+   officialHeading(source?.name||location.member||"Todas las photocards");
    node.innerHTML=officialSearchForm(location.search,"Buscar photocards");
    const filter=location.origin?{origin_id:"eq."+location.origin}:location.member?{member_key:"eq."+location.member.trim().toLowerCase()}:{};
    await officialList(node,"cards",{select:"id,name,member,unit,thumb",group_id:"eq."+location.group,...filter,...search},"cards","Aún no hay photocards en esta sección.");
@@ -6752,7 +6806,7 @@ async function officialOpen(location){
    const detail=await officialOne("cards",location.id,officialCardFields+",mypoca_catalog_groups(name),mypoca_catalog_origins(name,kind)");
    if(!live())return;
    node.card=detail;
-   node.previousElementSibling.textContent=detail.name;
+   officialHeading(detail.name);
    officialDetail(node,detail);
   }else if(location.view==="choose")officialChoose(node,location);
   else if(location.view==="contribute")officialContributionForm(node,location.piece);
@@ -6768,15 +6822,15 @@ function officialAllCards(){
 }
 function officialDetail(node,card){
  const front=officialPhoto(card.front),back=officialPhoto(card.back);
- node.innerHTML=`<figure class="official-detail-photo">${back?twoSidedCard(front,back):
+ node.innerHTML=`<div class="official-detail"><figure class="official-detail-photo">${back?twoSidedCard(front,back):
   `<img src="${esc(front)}" alt="${esc(card.name)}" decoding="async">`}</figure>
- <div class="official-info">${kv("Grupo",card.mypoca_catalog_groups?.name)+kv("Miembro",card.member)+kv("Unit",card.unit)
+ <div class="official-detail-meta"><div class="official-info">${kv("Grupo",card.mypoca_catalog_groups?.name)+kv("Miembro",card.member)+kv("Unit",card.unit)
   +kv("Origen",card.mypoca_catalog_origins?.name)+kv("Categoría",officialOriginLabels[card.mypoca_catalog_origins?.kind])+kv("Versión",card.version)}
   ${card.notes?`<p>${esc(card.notes)}</p>`:""}</div>
  ${wishlistTags(card.tags)}
  <div class="official-actions official-detail-actions">${officialLink("Agregar a Pedidos","officialAdd('ped')","pri")}
  ${officialLink("Agregar a Colección","officialAdd('col')","sec")}
- ${isAdmin()?officialLink("Editar ficha","officialEditDetail()"):""}</div>`;
+ ${isAdmin()?officialLink("Editar ficha","officialEditDetail()"):""}</div></div></div>`;
 }
 function officialEditDetail(){
  const card=$("official-body")?.card;
@@ -6812,9 +6866,8 @@ function officialImportMember(id){
  return Object.values(officialImport?.refs||{}).find(m=>m.kind&&m.id===id);
 }
 function officialCancelImport(){
- officialImport=null;
- if(officialLocation?.view==="detail")officialOpen(officialLocation);
- else closeM();
+ closeM();
+ $("official-title")?.focus({preventScroll:true});
 }
 function officialImportFinish(piece){
  if(!officialImport)return;
@@ -7337,7 +7390,7 @@ async function officialInventory(node,location){
    const search=location.search||"";
    const page=group?await api("POST","rpc/mypoca_catalog_inventory_list",{group_filter:group.group_key,after_id:after,search}):
     await api("POST","rpc/mypoca_catalog_inventory_groups",{after_group:after,search});
-   if(!node.isConnected||node!==$("official-body"))return;
+   if(!officialPageIsCurrent(node))return;
    const rows=page.slice(0,officialPageSize);
    list.insertAdjacentHTML("beforeend",rows.map((row,index)=>{
     const name=group?row.name:row.group_name,sub=group?row.origin:`${row.pieces} ${Number(row.pieces)===1?"photocard":"photocards"}`;
