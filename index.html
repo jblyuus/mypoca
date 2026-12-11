@@ -4177,7 +4177,7 @@ async function favPubData(privacy){
  const s=await Promise.all(sl.map(async i=>{
   if(!i)return null;
   const src=i._w?"wish":"col";
-  return src==="wish"&&privacy.wish?null:{i:await pubImg(i.img,220),...(i.imgBack?{b:await pubImg(i.imgBack,220)}:{}),n:i.name||"",src};
+  return src==="wish"&&privacy.wish?null:{i:await pubImg(i.img,220),...(i.imgBack?{b:await pubImg(i.imgBack,220)}:{}),n:i.name||"",src,...publicCatalogRef(i)};
  }));
  return {c:fvCfg(),s};
 }
@@ -4441,13 +4441,14 @@ async function apiPub(path){
  if(!appAccessOpen())throw new Error("mypoca_maintenance");
  if(maintenanceActive&&auth)return (await api("GET",path))||[];
  const r=await fetch(SB+"/rest/v1/"+path,{headers:{apikey:KEYP}});const t=await r.text();if(!r.ok)throw new Error(t||"Error "+r.status);return t?JSON.parse(t):[]}
+function publicCatalogRef(item){return officialIsLibraryCard(item)&&item.catalogId?{cid:item.catalogId}:{}}
 async function pubPush(){const p=S.profile||{},u=uname(p.user),user=meId();if(!user||!p.pub)return;if(u.length<3)throw new Error("Tu @usuario debe tener al menos 3 letras o números (Editar perfil).");
  await imgSync(false,"pub");
  const pv=p.priv||{},col=pv.col?[]:ev().filter(i=>home(i)&&i.img),ped=pv.ped?[]:ev().filter(i=>!i.manual&&!home(i)&&i.img),wi=pv.wish?[]:S.wish.filter(i=>i.img);
- const c2=await Promise.all(col.map(async i=>({n:i.name||"",g:i.grupo||"",go:i.go||"",t:i.tags||[],p:i.type==="PC"?1:0,k:orderPieceKind(i),e:orderPieceKind(i)!=="prod"&&eraById(i.era)?i.era:"",i:await pubImg(i.img,220),...(i.imgBack?{b:await pubImg(i.imgBack,220)}:{})}))),
-  pd2=await Promise.all(ped.map(async i=>({n:i.name||"",g:i.grupo||"",go:i.go||"",t:i.tags||[],p:i.type==="PC"?1:0,k:orderPieceKind(i),e:orderPieceKind(i)!=="prod"&&eraById(i.era)?i.era:"",s:i.status||"",i:await pubImg(i.img,220),...(i.imgBack?{b:await pubImg(i.imgBack,220)}:{})}))),
+ const c2=await Promise.all(col.map(async i=>({n:i.name||"",g:i.grupo||"",go:i.go||"",t:i.tags||[],p:i.type==="PC"?1:0,k:orderPieceKind(i),e:orderPieceKind(i)!=="prod"&&eraById(i.era)?i.era:"",i:await pubImg(i.img,220),...(i.imgBack?{b:await pubImg(i.imgBack,220)}:{}),...publicCatalogRef(i)}))),
+  pd2=await Promise.all(ped.map(async i=>({n:i.name||"",g:i.grupo||"",go:i.go||"",t:i.tags||[],p:i.type==="PC"?1:0,k:orderPieceKind(i),e:orderPieceKind(i)!=="prod"&&eraById(i.era)?i.era:"",s:i.status||"",i:await pubImg(i.img,220),...(i.imgBack?{b:await pubImg(i.imgBack,220)}:{}),...publicCatalogRef(i)}))),
   used=new Set(col.concat(ped,wi).filter(i=>i.era&&(i.type?orderPieceKind(i):wishlistPieceKind(i))!=="prod").map(i=>i.era)),er2=await Promise.all(ER().filter(e=>e.group&&(used.has(e.id)||col.concat(ped).some(i=>orderPieceKind(i)!=="prod"&&i.grupo==e.group))).map(async e=>({id:e.id,g:e.group,n:e.name,i:await pubImg(e.img,120)}))),
-  w2=await Promise.all(wi.map(async i=>({n:i.name||"",g:i.grupo||"",d:i.det||"",p:wishlistPieceKind(i)==="pc"?1:0,k:wishlistPieceKind(i),e:eraById(i.era)?i.era:"",t:i.tags||[],i:await pubImg(i.img,220),...(i.imgBack?{b:await pubImg(i.imgBack,220)}:{})}))),
+  w2=await Promise.all(wi.map(async i=>({n:i.name||"",g:i.grupo||"",d:i.det||"",p:wishlistPieceKind(i)==="pc"?1:0,k:wishlistPieceKind(i),e:eraById(i.era)?i.era:"",t:i.tags||[],i:await pubImg(i.img,220),...(i.imgBack?{b:await pubImg(i.imgBack,220)}:{}),...publicCatalogRef(i)}))),
   photo=await pubImg(p.photo,140),bn=p.banner?await pubImg(p.banner,700):"",bc=p.banner?(p.bcol&&p.bcol.length==3?p.bcol:await colsFromSrc(p.banner)):[],th0=S.theme||{},th={color:th0.color||"base",custom:th0.color=="custom"?th0.custom||"":""};let lvl=0;try{lvl=levelInfo().lvl}catch(e){}
  const fv=await favPubData(pv);
  if(user!==meId()||S.profile!==p||!p.pub)return;
@@ -4543,15 +4544,33 @@ async function openPub(u){
   closeM();$("pubp").classList.add("on");document.body.classList.add("pubon");
   PUBX={rel:null,likes:0,liked:false,busy:false};
   paintPub();$("pubp").scrollTop=0;
+  if(visiblePublicFavorites(row.data?.fv,row.data?.priv||{})?.s?.some(Boolean))void loadPublicFavorites(PUB);
   loadRel();loadTags();loadPublicFrame(PUB);loadSocialPosts(PUB.user_id,true);
  }catch(e){if(request===publicProfileRequest)toast("No se pudo abrir el perfil")}
+}
+async function fetchPublicCatalogAlbum(profile,key){
+ const query=new URLSearchParams({profile_user:profile.user_id,album_key:key});
+ try{return await apiPub("rpc/mypoca_catalog_public_album?"+query)}
+ catch(e){if(!/PGRST202|42883/.test(e.message))throw e;return undefined}
+}
+async function loadPublicFavorites(profile){
+ try{
+  const album=await fetchPublicCatalogAlbum(profile,"favorites");
+  if(PUB!==profile||!Array.isArray(album?.items))return;
+  profile.data={...profile.data,priv:album.priv||profile.data.priv,fv:{...profile.data.fv,s:album.items}};
+  if(publicProfilePane==="home")paintPub();
+ }catch(e){}
 }
 async function loadPublicAlbum(profile,key){
  if(PUB!==profile||publicProfilePane!=="cards"||!["ped","col","wish"].includes(key)||profile.data?.priv?.[key])return;
  profile.albums[key]={state:"loading"};
  try{
-  const query=new URLSearchParams({profile_user:profile.user_id,album_key:key});
-  const album=await apiPub("rpc/mypoca_public_profile_album?"+query);
+  let album=await fetchPublicCatalogAlbum(profile,key);
+  if(album===undefined){
+   const query=new URLSearchParams({profile_user:profile.user_id,album_key:key});
+   album=profile.legacyAlbums?{items:profile.data?.[key]||[],eras:profile.data?.er||[]}:
+    await apiPub("rpc/mypoca_public_profile_album?"+query);
+  }
   if(PUB!==profile)return;
   if(!album||!Array.isArray(album.items))throw new Error("Álbum no disponible");
   if(album.priv)profile.data={...profile.data,priv:album.priv};
@@ -5042,8 +5061,8 @@ function paintPub(animatePane=false){
  const privacy=d.priv||{},me=meId(),owner=!!me&&me===r.user_id,sections=publicProfileSections(privacy,owner);
  if(!sections.some(([key])=>key===pubSrc)){pubSrc=sections[0]?.[0]||"";pubG=""}
  const wl=pubSrc==="wish",locked=!!privacy[pubSrc],prod=pubTab==="prod";
- if(publicProfilePane==="cards"&&pubSrc&&!locked&&!r.legacyAlbums&&!r.albums[pubSrc])loadPublicAlbum(r,pubSrc);
- const album=r.legacyAlbums?{state:"ready",items:d[pubSrc]||[],eras:d.er||[]}:r.albums[pubSrc];
+ if(publicProfilePane==="cards"&&pubSrc&&!locked&&!r.albums[pubSrc])loadPublicAlbum(r,pubSrc);
+ const album=r.albums[pubSrc];
  const ready=album?.state==="ready";
  const all=pubSrc&&!locked&&ready?album.items:[];
  const full=all.filter(item=>publicPieceKind(item)===pubTab);
@@ -5275,7 +5294,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.88",VK="mypoca-ver";
+const APP_VER="1.89",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
