@@ -1245,14 +1245,23 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .official-member-country{display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:12px;font-weight:600;overflow-wrap:anywhere}
 .official-member-flag{width:20px;height:14px;object-fit:cover;border-radius:3px;flex:none;box-shadow:0 0 0 1px var(--line);background:var(--card)}
 .official-member-flag-text{font-size:15px;line-height:1;flex:none}
-.official-member-positions{display:grid;gap:4px;font-size:11px;color:var(--mu)}
+.official-member-positions{grid-column:1/-1;display:grid;gap:5px;font-size:11px;color:var(--mu)}
 .official-member-positions ul{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}
 .official-member-positions li{border:1px solid var(--line);border-radius:10px;padding:2px 6px;color:var(--tx);overflow-wrap:anywhere;max-width:100%}
-.official-member-bio-content{grid-column:1;grid-row:1;display:grid;gap:12px;min-width:0}
+.official-member-bio-content{grid-column:1;grid-row:1;position:relative;display:grid;gap:12px;min-width:0}
+.official-member-edit{position:absolute;inset-block-start:0;inset-inline-end:0;display:grid;place-items:center;width:34px;height:34px;padding:0!important}
+.official-member-edit + *{padding-inline-end:40px}
 .official-member-facts{display:grid;gap:6px;margin:0}
 .official-member-facts div{display:grid;gap:2px}
 .official-member-facts dt{font-size:11px;color:var(--mu)}
 .official-member-facts dd{margin:0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.official-member-original,.official-member-facts .official-member-original{margin:0;color:var(--mu);font-size:12px;font-weight:400;overflow-wrap:anywhere}
+.official-edit-nationalities{display:grid;gap:8px}
+.official-edit-nationalities:not(:empty){margin-bottom:8px}
+.official-country-input{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}
+.official-country-input input{min-width:0}
+.official-country-input [data-member-country-preview]{grid-column:1/-1}
+.official-country-input [data-member-country-preview]:empty{display:none}
 .official-member-affiliations{display:flex;gap:5px;flex-wrap:wrap}
 .official-member-affiliations span{max-width:100%;padding:3px 8px;border:1px solid var(--line);border-radius:999px;
  background:var(--card);font-size:12px;overflow-wrap:anywhere}
@@ -1261,7 +1270,7 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .official-member-instagram svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
 .official-member-edit-image{width:96px;aspect-ratio:4/5;object-fit:cover;border-radius:12px}
 @media(min-width:660px){.official-member-bio{grid-template-columns:minmax(0,1fr) 145px}
- .official-member-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+ .official-member-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .official-member-filters select{max-width:100%;min-width:0;text-overflow:ellipsis}
 .official-origin-tile time,.catalog-era-date{font-size:11px;color:var(--mu)}
 .official-group-management,.official-library-note{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
@@ -5411,7 +5420,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.98",VK="mypoca-ver";
+const APP_VER="1.99",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -9129,37 +9138,56 @@ function officialMemberCountryBadge(code){
   `<span class="official-member-flag-text" aria-hidden="true">${String.fromCodePoint(...[...code].map(letter=>127397+letter.charCodeAt(0)))}</span>`;
  return `<div class="official-member-country">${flag}<span>${esc(name)}</span></div>`;
 }
+function officialMemberCountries(bio){
+ const countries=Array.isArray(bio.country_codes)?bio.country_codes:[bio.country_code];
+ return [...new Set(countries.filter(code=>officialCountryLabels.has(code)))];
+}
+function officialMemberCountryInput(code=""){
+ return `<div class="official-country-input">
+  <input name="nationality" aria-label="Nacionalidad" type="text" maxlength="80"
+   placeholder="Ej. Corea" list="official-country-options" value="${esc(officialCountryLabels.get(code)||"")}"
+   oninput="officialPreviewMemberCountry(this)">
+  <button class="sec sm" type="button" aria-label="Quitar nacionalidad" onclick="this.closest('.official-country-input').remove()">×</button>
+  <div data-member-country-preview>${officialMemberCountryBadge(code)}</div></div>`;
+}
 function officialPreviewMemberCountry(input){
- input.form.querySelector("[data-member-country-preview]").innerHTML=officialMemberCountryBadge(officialCountryCode(input.value));
+ input.closest(".official-country-input").querySelector("[data-member-country-preview]").innerHTML=
+  officialMemberCountryBadge(officialCountryCode(input.value));
+}
+function officialAddMemberCountry(button){
+ const list=button.form.querySelector("[data-member-countries]");
+ list.insertAdjacentHTML("beforeend",officialMemberCountryInput());
+ list.lastElementChild.querySelector("input").focus();
 }
 
 function officialMemberBiography(group,member){
  const key=officialMemberKey(member),bio=group.member_profiles?.[key]||{};
  const photo=officialPhoto(group.member_photos?.[key]),instagram=officialInstagramUrl(bio.instagram);
  const memberships=mergeCatalogTags([group.name],bio.affiliations||[]);
- const country=officialMemberCountryBadge(bio.country_code),positions=Array.isArray(bio.positions)?bio.positions:[];
+ const countries=officialMemberCountries(bio),positions=Array.isArray(bio.positions)?bio.positions:[];
  return `<section class="official-member-bio" aria-label="Perfil de ${esc(member)}">
   <div class="official-member-bio-aside">
    <div class="official-member-bio-media">
     ${photo?`<img src="${esc(photo)}" alt="${esc(member)}" decoding="async">`:
      `<span aria-hidden="true">${esc(member.slice(0,2).toUpperCase())}</span>`}
    </div>
-   ${country}
-   ${positions.length?`<div class="official-member-positions"><span>Posiciones</span>
-    <ul>${positions.map(role=>`<li>${esc(role)}</li>`).join("")}</ul></div>`:""}
+   ${countries.map(officialMemberCountryBadge).join("")}
   </div>
   <div class="official-member-bio-content">
-   ${bio.real_name||bio.korean_name||bio.birth_date?`<dl class="official-member-facts">
-    ${bio.real_name?`<div><dt>Nombre real</dt><dd>${esc(bio.real_name)}</dd></div>`:""}
-    ${bio.korean_name?`<div><dt>Nombre en coreano</dt><dd lang="ko">${esc(bio.korean_name)}</dd></div>`:""}
+   ${isAdmin()?`<button type="button" class="sec official-member-edit" aria-label="Editar perfil del miembro" title="Editar perfil del miembro"
+    onclick="officialOpenMemberEditor(${group.id},true)">${PEN}</button>`:""}
+   ${!bio.real_name&&bio.korean_name?`<p class="official-member-original">${esc(bio.korean_name)}</p>`:""}
+   ${bio.real_name||bio.birth_date?`<dl class="official-member-facts">
+    ${bio.real_name?`<div><dt>Nombre real</dt><dd>${esc(bio.real_name)}</dd>
+     ${bio.korean_name?`<dd class="official-member-original">${esc(bio.korean_name)}</dd>`:""}</div>`:""}
     ${bio.birth_date?`<div><dt>Nacimiento</dt><dd><time datetime="${esc(bio.birth_date)}">${esc(officialEraDate(bio.birth_date))}</time></dd></div>`:""}
    </dl>`:""}
    <div class="official-member-affiliations">${memberships.map(name=>`<span>${esc(name)}</span>`).join("")}</div>
-   ${instagram||isAdmin()?`<div class="official-actions">
-    ${instagram?`<a class="sec sm official-member-instagram" href="${esc(instagram)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">${SOC.ig.svg}</span> Instagram</a>`:""}
-    ${isAdmin()?officialLink("Editar perfil del miembro","officialOpenMemberEditor("+group.id+",true)"):""}
-   </div>`:""}
-  </div></section>`;
+   ${instagram?`<div class="official-actions"><a class="sec sm official-member-instagram" href="${esc(instagram)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">${SOC.ig.svg}</span> Instagram</a></div>`:""}
+  </div>
+  ${positions.length?`<div class="official-member-positions"><span>Posiciones</span>
+   <ul>${positions.map(role=>`<li>${esc(role)}</li>`).join("")}</ul></div>`:""}
+ </section>`;
 }
 function officialOpenMemberEditor(group,activeMember=false){
  officialOpen({view:"memberEdit",group,member:activeMember?officialLocation.member:null,back:officialLocation});
@@ -9175,13 +9203,13 @@ async function officialMemberEditor(node,location,live){
    ${group.members.map(name=>`<option value="${esc(name)}" ${name===member?"selected":""}>${esc(name)}</option>`).join("")}</select></label>
   ${photo?`<img class="official-member-edit-image" src="${esc(photo)}" alt="${esc(member)}" decoding="async">`:""}
   ${officialInput("Nombre real","real_name",bio.real_name,100)}
-  ${officialInput("Nombre en coreano","korean_name",bio.korean_name,100)}
+  ${officialInput("Nombre en escritura original","korean_name",bio.korean_name,100)}
   ${officialInput("Fecha de nacimiento","birth_date",bio.birth_date,10,"date")}
-  <label class="official-field">Nacionalidad<input name="nationality" type="text" maxlength="80"
-   placeholder="Ej. Corea" list="official-country-options" value="${esc(officialCountryLabels.get(bio.country_code)||"")}"
-   oninput="officialPreviewMemberCountry(this)"></label>
+  <fieldset class="official-meta-panel"><legend>Nacionalidades</legend>
+  <div class="official-edit-nationalities" data-member-countries>${officialMemberCountries(bio).map(officialMemberCountryInput).join("")||officialMemberCountryInput()}</div>
+  <button class="sec sm" type="button" onclick="officialAddMemberCountry(this)">Añadir nacionalidad</button>
+  </fieldset>
   <datalist id="official-country-options">${[...officialCountryLabels.values()].map(name=>officialOption(name,name)).join("")}</datalist>
-  <div data-member-country-preview>${officialMemberCountryBadge(bio.country_code)}</div>
   <label class="official-field">Posiciones<input name="positions" type="text" maxlength="625"
    placeholder="Líder, Vocalista, Bailarina" value="${esc(Array.isArray(bio.positions)?bio.positions.join(", "):"")}"></label>
   ${officialInput("Otros grupos o subunidades (separados por comas)","affiliations",(bio.affiliations||[]).join(", "),980)}
@@ -9194,14 +9222,14 @@ function officialSwitchMember(select){
 function officialSaveMemberProfile(event){
  event.preventDefault();
  const form=event.currentTarget,location=officialLocation;
- const {member,affiliations,nationality,positions,...profile}=officialFields(form,
-  ["member","real_name","korean_name","birth_date","affiliations","instagram","nationality","positions"]);
+ const {member,affiliations,positions,...profile}=officialFields(form,
+  ["member","real_name","korean_name","birth_date","affiliations","instagram","positions"]);
+ const countries=new FormData(form).getAll("nationality").map(value=>value.trim()).filter(Boolean).map(officialCountryCode);
  return officialFormBusy(form,async()=>{
   const url=officialInstagramUrl(profile.instagram);
   if(profile.instagram&&!url)throw new Error("Elige una cuenta de Instagram válida.");
-  const country=officialCountryCode(nationality);
-  if(nationality&&!country)throw new Error("Elige un país de la lista.");
-  profile.country_code=country||null;
+  if(countries.includes(""))throw new Error("Elige un país de la lista para cada nacionalidad.");
+  profile.country_codes=[...new Set(countries)];
   profile.positions=mergeCatalogTags([],positions.split(",")).slice(0,12);
   profile.instagram=url;
   profile.affiliations=mergeCatalogTags([],affiliations.split(",")).slice(0,12);
