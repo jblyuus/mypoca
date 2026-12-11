@@ -1127,6 +1127,58 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .binder-inspector .binder-color-field{margin:8px 0}
 #sheet .binder-color-field input[type=color]{width:44px;height:34px;padding:2px}
 
+.official-entry{margin:14px 0 0;display:flex;align-items:center;gap:14px;text-align:left;width:100%;
+ border:1px solid var(--line);border-radius:22px;padding:16px;background:var(--card);color:var(--tx);cursor:pointer}
+.official-entry-icon{display:grid;place-items:center;flex:0 0 44px;aspect-ratio:1;border-radius:15px;
+ background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac)}
+.official-entry-icon svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.official-entry-copy,.official-row>span:first-child{min-width:0;flex:1}
+.official-entry-copy strong{font-size:18px}
+.official-entry small,.official-row small,.official-card small,.official-candidate small{display:block;color:var(--mu);font-size:12px;margin-top:3px;overflow-wrap:anywhere}
+.official-entry-arrow{font-size:24px;color:var(--ac)}
+.official-top,.official-actions,.official-tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.official-top{justify-content:space-between;margin-bottom:14px}
+.official-catalog h3,.official-catalog h4{overflow-wrap:anywhere}
+.official-notice{border:1px solid var(--line);border-radius:16px;padding:13px 15px;line-height:1.45;font-size:14px;
+ background:color-mix(in srgb,var(--ac) 6%,transparent);margin:0 0 12px}
+.official-notice strong,.official-notice span{display:block}
+.official-notice span{margin-top:4px}
+.official-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0}
+.official-search input{min-width:0;min-height:42px}
+.official-list{display:grid;gap:7px;margin:10px 0}
+.official-row,.official-card{text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.official-row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;gap:12px;padding:11px 13px;overflow-wrap:anywhere}
+.official-row:hover,.official-card:hover,.official-entry:hover{border-color:var(--ac)}
+.official-catalog button:focus-visible,.official-entry:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.official-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0}
+.official-card{min-width:0;padding:5px 5px 8px;align-self:stretch}
+.official-card strong{display:block;font-size:12px;line-height:1.25;margin:6px 2px 0;overflow-wrap:anywhere}
+.official-card small{margin-inline:2px}
+.official-card-image{display:block;aspect-ratio:2/3;overflow:hidden;border-radius:9px;background:color-mix(in srgb,var(--ac) 7%,transparent)}
+.official-card-image img{display:block;width:100%;height:100%;object-fit:contain}
+.official-detail-photo{display:grid;place-items:center;margin:4px 0 13px}
+.official-detail-photo>img{display:block;width:auto;height:auto;max-width:100%;max-height:50vh;object-fit:contain;border-radius:14px}
+.official-detail-photo .flip-card{width:min(100%,30vh,280px);aspect-ratio:2/3;max-height:50vh}
+.official-detail-photo .flip-card img{object-fit:contain}
+.official-info{border:1px solid var(--line);border-radius:16px;padding:8px 13px;margin:10px 0;overflow-wrap:anywhere}
+.official-info p{margin:8px 0;white-space:pre-wrap}
+.official-detail-actions{margin-top:14px}
+.official-empty{margin:16px 0}
+.official-form{display:grid;gap:12px;margin:14px 0 0}
+.official-form>button{justify-self:start}
+.official-field{display:grid;gap:5px;margin:0;font-size:13px}
+.official-field input,.official-field select,.official-field textarea{min-width:0;width:100%}
+.official-field input[type=file]{font-size:11px}
+.official-check{display:flex;gap:8px;align-items:center;margin:0;line-height:1.35}
+.official-check input{flex:none;width:17px;height:17px}
+.official-editor-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.official-preview{display:grid;place-items:center;min-height:62px;margin:5px 0 8px;border-radius:12px;background:color-mix(in srgb,var(--ac) 7%,transparent);overflow:hidden}
+.official-preview img{display:block;max-height:220px;max-width:100%;object-fit:contain}
+.official-candidate{padding:10px;border:1px solid var(--line);border-radius:12px}
+.official-candidate .official-actions,.official-existing button{margin-top:6px}
+.official-existing{display:grid;grid-template-columns:45px minmax(0,1fr);gap:8px}
+.official-existing img{width:45px;height:65px;object-fit:contain}
+@media(max-width:360px){.official-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.official-entry{padding:12px}}
 </style></head><body><div class="bgfx" aria-hidden="true"></div>
 <header class="app-header"><div class="app-identity"><a class="app-wordmark" href="#" onclick="event.preventDefault();go('ped')"><img class="app-mark" src="data:image/png;base64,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" width="25" height="25" alt="">mypoca</a><h1 id="ttl">Pedidos</h1></div><div class="app-actions"><button id="bell" class="avb bell" aria-label="Notificaciones" onclick="openNotifs()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span id="bb" class="bbadge"></span></button><button id="av" class="avb" aria-label="Perfil" onclick="go('perfil')"></button></div></header>
 <main id="v"></main>
@@ -1397,7 +1449,7 @@ function render(){afFix();
  }
  if(tab=="book"&&!bsec){
   const np=S.items.filter(i=>!home(i)).length,nc=ev().filter(home).length;
-  h=`<div class="hub"><button onclick="setS('ped')">${ic('<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>')}<b>Pedidos</b><span>${np} por llegar</span></button><button onclick="setS('col')">${ic('<rect x="7" y="3" width="13" height="17" rx="2.5"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/><path d="M13.5 8.5l1.1 2.2 2.4.35-1.75 1.7.4 2.4-2.15-1.15-2.15 1.15.4-2.4-1.75-1.7 2.4-.35z"/>')}<b>Colección</b><span>${nc} en casa</span></button></div>`;
+  h=`<div class="hub"><button onclick="setS('ped')">${ic('<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>')}<b>Pedidos</b><span>${np} por llegar</span></button><button onclick="setS('col')">${ic('<rect x="7" y="3" width="13" height="17" rx="2.5"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/><path d="M13.5 8.5l1.1 2.2 2.4.35-1.75 1.7.4 2.4-2.15-1.15-2.15 1.15.4-2.4-1.75-1.7 2.4-.35z"/>')}<b>Colección</b><span>${nc} en casa</span></button></div>${officialEntry()}`;
  }
  if(tab=="book"&&bsec){
   const col=bsec=="col",prod=btab=="prod",base=col?ev().filter(home):ev().filter(i=>!i.manual&&!home(i)),list=base.filter(i=>orderPieceKind(i)===btab&&(!gf||i.grupo==gf)&&afm(i)&&(!gof||i.go==gof));
@@ -1479,7 +1531,7 @@ function render(){afFix();
  V.className=anim?(sameProfile?"profile-pane-motion":"in"):"";
  anim=false;
 }
-function edit(id){cur=id?S.items.find(i=>i.id==id):null;const i=cur||{name:"",type:tab==="book"?PIECE_TYPES[btab]:"PC",country:(tab=="ped"?ptab:"Corea"),box:"",status:"Pendiente",price:"",img:""};img=i.img||"";fG=i.grupo||"";fA=i.artist||"";fU=i.unit||"";fE=i.era||"";pkDel={};fO=i.go||"";fT=[...(i.tags||[])];imgBig="";
+function edit(id,prefill,draft){officialImport=draft||null;cur=id?S.items.find(i=>i.id==id):null;const i=cur||prefill||{name:"",type:tab==="book"?PIECE_TYPES[btab]:"PC",country:(tab=="ped"?ptab:"Corea"),box:"",status:"Pendiente",price:"",img:""};img=i.img||"";fG=i.grupo||"";fA=i.artist||"";fU=i.unit||"";fE=i.era||"";pkDel={};fO=i.go||"";fT=[...(i.tags||[])];imgBig="";
  const ch=(f,l,v)=>`<input type="hidden" id="${f}" value="${esc(v)}"><div class="pick">${l.map(x=>`<button type="button" class="ch ${x==v?"on":""}" data-v="${esc(x)}" onclick="setF('${f}',this)">${esc(x)}</button>`).join("")}</div>`;
  openM(`<div class="vw fm"><h3>${cur?"Editar":"Nuevo"} artículo</h3>
  <label class="up"><input type="file" accept="image/*" hidden onchange="pick(this.files[0])"><div id="pv" class="pvbox">${img?`<img class="pvimg" src="${img}">`:`<span>＋ Agregar foto</span>`}</div></label>
@@ -1496,10 +1548,10 @@ function edit(id){cur=id?S.items.find(i=>i.id==id):null;const i=cur||{name:"",ty
  <div class="fs"><label>Tags</label><div id="pw_t">${pickHtml("t")}</div></div>
  <div class="fs row2"><div><label>Estado</label><select id="f_s">${ESTADOS.map(e=>`<option ${e==i.status?"selected":""}>${e}</option>`).join("")}</select></div><div><label>Precio</label><input id="f_p" type="number" inputmode="decimal" value="${i.price||""}" placeholder="0"></div></div>
  <div class="fs"><label>Notas</label><textarea id="f_d" rows="2">${esc(i.det)}</textarea></div>
- <div class="fbar"><button class="pri" onclick="ok()">Guardar</button><button class="sec" onclick="closeM()">Cancelar</button>${cur?`<button class="sec" style="margin-left:auto" onclick="del()">Borrar</button>`:""}</div></div>`)}
-function setF(f,b){$(f).value=b.dataset.v;if(["f_t","w_type","col_type"].includes(f)){resetCatalogResults();const q=$("erasec");if(q)q.style.display=currentPieceKind()==="prod"?"none":"";const reverse=$("card-reverse-picker");if(reverse)reverse.hidden=currentPieceKind()!=="pc"}[...b.parentElement.children].forEach(x=>x.classList.toggle("on",x==b));if(f=="f_c")$("boxw").style.display=["México","Pocamarket"].includes(b.dataset.v)?"none":""}
+ <div class="fbar">${officialSaveControl("ok",!cur&&!prefill,orderPieceKind(i))}<button class="sec" onclick="${prefill?"officialCancelImport()":"closeM()"}">Cancelar</button>${cur?`<button class="sec" style="margin-left:auto" onclick="del()">Borrar</button>`:""}</div></div>`)}
+function setF(f,b){$(f).value=b.dataset.v;if(["f_t","w_type","col_type"].includes(f)){resetCatalogResults();const q=$("erasec");if(q)q.style.display=currentPieceKind()==="prod"?"none":"";const reverse=$("card-reverse-picker");if(reverse)reverse.hidden=currentPieceKind()!=="pc";officialUpdateSaveControl()}[...b.parentElement.children].forEach(x=>x.classList.toggle("on",x==b));if(f=="f_c")$("boxw").style.display=["México","Pocamarket"].includes(b.dataset.v)?"none":""}
 let fG="",fT=[],fA="",fU="",pkDel={};const PH={g:"Nuevo grupo",t:"Nuevo tag (ej. Weverse POB)",a:"Nuevo artista",u:"Nuevo unit"},LB={g:"grupos",t:"tags",a:"artistas",u:"units"};
-const allG=()=>ordG([...new Set([...(S.glist||[]),...grupos()])]);
+const allG=()=>ordG([...new Set([...(S.glist||[]),...grupos(),...(officialImport?.group?[officialImport.group]:[])])]);
 const allT=()=>[...new Set([...(S.tlist||[]),...fT,...S.items.concat(S.col||[],S.wish||[]).flatMap(i=>i.tags||[])])].sort();
 function pickHtml(k){const del=!!pkDel[k],mem=k=="a"||k=="u";let l;
  if(mem){const kind=k=="a"?"artist":"unit";l=(fG?arList(fG,kind):[]).map(m=>({l:m.name,on:(k=="a"?fA:fU)==m.id}))}
@@ -3781,7 +3833,7 @@ async function downloadWishlistPoster(){
 }
 
 function wishItemKind(item=cur){return item?wishlistPieceKind(item):wtab}
-function editW(id){
+function editW(id){officialImport=null;
  cur=id?S.wish.find(i=>i.id==id):null;
  const i=cur||{},kind=wishItemKind(),card=kind!=="prod";
  img=i.img||"";imgBig="";fG=i.grupo||"";fA=i.artist||"";fU=i.unit||"";
@@ -3800,10 +3852,10 @@ function editW(id){
  <div class="fs"><label>GO (group order)</label><div id="pw_o">${goPickHtml()}</div></div>
  <div class="fs"><label>Tags</label><div id="pw_t">${pickHtml("t")}</div></div>
  <div class="fs"><label for="w_d">Detalles</label><textarea id="w_d" rows="3" placeholder="Álbum, regalo de preventa, etc.">${esc(i.det)}</textarea></div>
- <div class="fbar"><button class="pri" onclick="okW()">Guardar</button><button class="sec" onclick="closeM()">Cancelar</button>${cur?`<button class="sec" onclick="toItem()">Ya la pedí</button><button class="sec" style="margin-left:auto" onclick="delW()">Borrar</button>`:""}</div></div>`);
+ <div class="fbar">${officialSaveControl("okW",!cur,kind)}<button class="sec" onclick="closeM()">Cancelar</button>${cur?`<button class="sec" onclick="toItem()">Ya la pedí</button><button class="sec" style="margin-left:auto" onclick="delW()">Borrar</button>`:""}</div></div>`);
  $("sheet").scrollTop=0;
 }
-function okW(){
+function okW(share=false){if(!officialContributionAllowed(share))return;
  const name=$("w_n").value.trim(),type=currentPieceType(),kind=orderPieceKind({type});
  if(!name)return alert("Escribe un nombre");
  if(!canSavePiece())return;
@@ -3811,16 +3863,19 @@ function okW(){
   tags:[...fT],det:$("w_d").value.trim(),img,imgBack:kind==="pc"?reversePhoto():"",type,kind:kind==="prod"?"misc":kind};
  const created=!cur,item=cur?Object.assign(cur,o):{id:String(Date.now()),...o};
  if(created)S.wish.push(item);
- finishPieceSave(item,"wish",created);
+ finishPieceSave(item,"wish",created,share);
 }
 function delW(){if(confirm("¿Borrar de la wishlist?")){S.wish=S.wish.filter(i=>i!==cur);save();closeM();render()}}
-function toItem(){const id=String(Date.now());S.items.push({id,name:cur.name,grupo:cur.grupo,artist:cur.artist||"",unit:cur.unit||"",era:cur.era||"",go:cur.go||"",tags:[...(cur.tags||[])],type:wishlistPieceType(cur),det:cur.det,country:"Corea",box:"",status:"Pendiente",price:0,img:cur.img,imgBack:cur.imgBack||""});binderMoveReference("wish:"+cur.id,"order:"+id);S.wish=S.wish.filter(i=>i!==cur);save();closeM();go("sin")}
+function toItem(){const id=String(Date.now());S.items.push({id,name:cur.name,grupo:cur.grupo,artist:cur.artist||"",unit:cur.unit||"",era:cur.era||"",go:cur.go||"",tags:[...(cur.tags||[])],type:wishlistPieceType(cur),det:cur.det,country:"Corea",box:"",status:"Pendiente",price:0,img:cur.img,imgBack:cur.imgBack||""});binderMoveReference("wish:"+cur.id,"order:"+id);officialMoveOutbox(cur.id,id);S.wish=S.wish.filter(i=>i!==cur);save();closeM();go("sin")}
 
 /* ===== Artistas y units (cada uno pertenece a UN solo grupo) ===== */
 function AR(){return S.artists=S.artists||[]}
-function arById(id){return id?AR().find(a=>a.id==id):null}
+function arById(id){return id?AR().find(a=>a.id==id)||officialImportMember(id):null}
 function arName(id){const a=arById(id);return a?a.name:""}
-function arList(g,kind){return AR().filter(a=>a.group==g&&(!kind||a.kind==kind))}
+function arList(g,kind){
+ const refs=officialImport?.refs||{};
+ return [...AR(),...([refs.artist,refs.unit].filter(Boolean))].filter(a=>a.group==g&&(!kind||a.kind==kind));
+}
 function allItems(){return S.items.concat(S.col||[],S.wish||[])}
 function nid(){return "a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function afm(i){return !af||i.artist==af||i.unit==af}
@@ -3833,6 +3888,7 @@ function pkRm(k,n){
  if(k=="g"){const g=allG()[n];if(g==null)return;const c=allItems().filter(i=>i.grupo==g).length,na=AR().filter(a=>a.group==g).length;
   if(!confirm('¿Eliminar el grupo "'+g+'"?'+(c?"\n"+c+" elemento(s) quedarán sin grupo.":"")+(na?"\nTambién se eliminarán "+na+" artista(s)/unit(s) de este grupo.":"")))return;
   allItems().forEach(i=>{if(i.grupo==g){i.grupo="";i.artist="";i.unit="";i.era=""}});
+  if(officialImport?.group===g){officialImport.group="";officialImport.refs={}}
   S.glist=(S.glist||[]).filter(x=>x!=g);S.gorder=(S.gorder||[]).filter(x=>x!=g);S.artists=AR().filter(a=>a.group!=g);S.eras=ER().filter(e=>e.group!=g);
   if(gf==g)gf="";if(fG==g)fG="";fixMem()}
  else if(k=="t"){const t=allT()[n];if(t==null)return;const c=allItems().filter(i=>(i.tags||[]).includes(t)).length;
@@ -3840,7 +3896,11 @@ function pkRm(k,n){
   S.tlist=(S.tlist||[]).filter(x=>x!=t);allItems().forEach(i=>{if(i.tags)i.tags=i.tags.filter(x=>x!=t)});fT=fT.filter(x=>x!=t)}
  else{const m=arList(fG,k=="a"?"artist":"unit")[n];if(!m||!confirm('¿Eliminar "'+m.name+'"? Se quitará de los elementos que lo usan.'))return;rmMember(m.id)}
  save();render();rpAll()}
-function rmMember(id){S.artists=AR().filter(a=>a.id!=id);allItems().forEach(i=>{if(i.artist==id)i.artist="";if(i.unit==id)i.unit=""});if(fA==id)fA="";if(fU==id)fU="";if(af==id)af=""}
+function rmMember(id){
+ const refs=officialImport?.refs;
+ if(refs?.artist?.id===id)delete refs.artist;
+ if(refs?.unit?.id===id)delete refs.unit;
+ S.artists=AR().filter(a=>a.id!=id);allItems().forEach(i=>{if(i.artist==id)i.artist="";if(i.unit==id)i.unit=""});if(fA==id)fA="";if(fU==id)fU="";if(af==id)af=""}
 /* barra tipo "historias" */
 var SLI='<svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>';
 function artBar(){if(!(["ped","wish"].includes(tab)||(tab=="book"&&bsec)))return"";
@@ -3879,8 +3939,8 @@ function delArt(id){const a=arById(id);if(!a||!confirm('¿Eliminar "'+a.name+'"?
 /* ===== Eras (álbumes, eventos, etc.): cada grupo tiene las suyas ===== */
 var fE="",eraG="",eraC=null,eraBack=false;
 function ER(){return S.eras=S.eras||[]}
-function eraById(id){return id?ER().find(e=>e.id==id):null}
-function eraList(g){return ER().filter(e=>e.group==g)}
+function eraById(id){const draft=officialImport?.refs.era;return id?ER().find(e=>e.id==id)||(draft?.id===id?draft:null):null}
+function eraList(g){const draft=officialImport?.refs.era;return [...ER(),...(draft?[draft]:[])].filter(e=>e.group==g)}
 function eraNm(id){const e=eraById(id);return e?e.name:""}
 function okEra(id){const e=eraById(id);return e&&e.group==fG?id:""}
 function pickEraHtml(){
@@ -4055,7 +4115,7 @@ function fvBTick(now){FVB.raf=0;const dt=Math.min(.05,(now-(FVB.t||now))/1000);F
 new MutationObserver(()=>{if(FVB.pend)return;FVB.pend=1;requestAnimationFrame(()=>{FVB.pend=0;fvBScan()})}).observe(document.documentElement,{childList:true,subtree:true});
 fvBScan();
 
-function closeM(){retBook=0;profileEditorReturn=null;$("modal").classList.remove("on");if(bkDirty){bkDirty=false;render()}}
+function closeM(){if($("official-body"))$("sheet").replaceChildren();officialImport=null;officialLocation=null;retBook=0;profileEditorReturn=null;$("modal").classList.remove("on");if(bkDirty){bkDirty=false;render()}}
 let bkSrc="col",bkTab="pc",retBook=0,bkSc=0;
 function closeV(){const r=retBook;closeM();if(r){showBook();$("sheet").scrollTop=bkSc}}
 function showBook(src,tab){if(src)bkSrc=src;if(tab)bkTab=tab;
@@ -4070,11 +4130,13 @@ function useImg(m){resetCatalogResults();const mk=n=>{const k=Math.min(1,n/Math.
 const isGif=x=>/^data:image\/gif/i.test(x||""),GIF_PH=1048576,GIF_BN=2097152;let bnGif=null,bnGifCols=[];
 const mbs=n=>(n/1048576).toFixed(1).replace(".0","");
 function pick(f){if(!f)return;const r=new FileReader();r.onload=()=>{const m=new Image();m.onload=()=>useImg(m);m.src=r.result};r.readAsDataURL(f)}
-function finishPieceSave(item,section,isNew){
+function finishPieceSave(item,section,isNew,share){
  const animateCard=isNew&&item.img&&(section==="wish"?wishlistPieceKind(item):orderPieceKind(item))==="pc";
  const preview=animateCard?$("pv")?.querySelector("img")?.getBoundingClientRect():null;
  const sheet=animateCard?$("sheet").getBoundingClientRect():null;
- save();closeM();
+ save();
+ if(share&&isNew&&animateCard)officialEnqueue(item,section);
+ closeM();
  if(!animateCard){render();return}
  tab=section==="wish"?"wish":"book";
  if(section==="wish")wtab="pc";
@@ -4135,11 +4197,11 @@ function flyPhotocard(item,target,from){
   }catch(e){}finally{cleanup()}
  })();
 }
-function ok(){const n=$("f_n").value.trim();if(!n)return alert("Escribe un nombre");if(!canSavePiece())return;const prevSt=cur&&cur.status;
+function ok(share=false){if(!officialContributionAllowed(share))return;const n=$("f_n").value.trim();if(!n)return alert("Escribe un nombre");if(!canSavePiece())return;const prevSt=cur&&cur.status;
  const o={name:n,grupo:fG,artist:okM(fA),unit:okM(fU),era:currentPieceKind()!=="prod"?okEra(fE):"",go:fO,tags:[...fT],det:$("f_d").value.trim(),type:$("f_t").value,country:$("f_c").value,box:["México","Pocamarket"].includes($("f_c").value)?"":$("f_b").value.trim(),status:$("f_s").value,price:parseFloat($("f_p").value)||0,img,imgBack:currentPieceKind()==="pc"?reversePhoto():""};
  const created=!cur,item=cur?Object.assign(cur,o):{id:String(Date.now()),...o};
- if(created)S.items.push(item);
- finishPieceSave(item,"ped",created);if(o.status=="En casa"&&prevSt!="En casa")toast("Movido a tu Colección")}
+ if(created){officialImportFinish(item);S.items.push(item)}
+ finishPieceSave(item,"ped",created,share);if(o.status=="En casa"&&prevSt!="En casa")toast("Movido a tu Colección")}
 function del(){if(confirm("¿Borrar este artículo?")){S.items=S.items.filter(i=>i!==cur);save();closeM();render()}}
 async function exp(){let o=S;if(JSON.stringify(S).indexOf(IMGB)>-1||S.binders?.some(b=>b.covers.some(face=>face.decor.some(d=>binderStickerPath(d.binderImage))))){toast("Preparando respaldo con tus imágenes…");try{o=await imgInline(S)}catch(e){}}const a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.href=u;a.download="pedidos-respaldo.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object.assign({items:[],boxes:{},prev:0,wish:[],col:[],corder:[],cargos:[],envios:[],gorder:[],profile:{},theme:{mode:"auto",color:"base"}},JSON.parse(r.result));mig();save();applyFonts();render()}catch(e){alert("Archivo inválido")}};r.readAsText(f)}
@@ -4159,7 +4221,7 @@ function openPiecePhoto(wishlist){
  if(wishlist&&kind!=="prod")$("gal").click();
  else camOpen(kind);
 }
-function editCol(id){cur=id?S.col.find(i=>i.id==id):null;const i=cur||{name:"",grupo:"",tags:[],price:"",img:""};const kind=cur?orderPieceKind(cur):btab;img=i.img||"";fG=i.grupo||"";fA=i.artist||"";fU=i.unit||"";fE=i.era||"";pkDel={};fO=i.go||"";fT=[...(i.tags||[])];imgBig="";
+function editCol(id,prefill,draft){officialImport=draft||null;cur=id?S.col.find(i=>i.id==id):null;const i=cur||prefill||{name:"",grupo:"",tags:[],price:"",img:""};const kind=cur||prefill?orderPieceKind(i):btab;img=i.img||"";fG=i.grupo||"";fA=i.artist||"";fU=i.unit||"";fE=i.era||"";pkDel={};fO=i.go||"";fT=[...(i.tags||[])];imgBig="";
  openM(`<div class="vw fm"><h3>${cur?"Editar":kind==="prod"?"Nuevo":"Nueva"} ${kind==="postcard"?"postcard":kind==="pc"?"photocard":"artículo"} de colección</h3>
  ${itemPhotoPicker()}
  ${reversePhotoPicker(i,kind)}
@@ -4173,11 +4235,11 @@ function editCol(id){cur=id?S.col.find(i=>i.id==id):null;const i=cur||{name:"",g
   <div class="fs"><label>GO (group order)</label><div id="pw_o">${goPickHtml()}</div></div>
  <div class="fs"><label>Tags</label><div id="pw_t">${pickHtml("t")}</div></div>
  <div class="fs"><label>Precio (opcional)</label><input id="f_p" type="number" inputmode="decimal" value="${i.price||""}" placeholder="0"><div class="mu" style="margin-top:4px">No se suma a Gastos.</div></div>
- <div class="fbar"><button class="pri" onclick="okCol()">Guardar</button><button class="sec" onclick="closeM()">Cancelar</button>${cur?`<button class="sec" style="margin-left:auto" onclick="delCol()">Borrar</button>`:""}</div></div>`)}
-function okCol(){if(!img)return alert("Agrega la foto");if(!canSavePiece())return;const type=currentPieceType(),kind=orderPieceKind({type}),o={name:$("f_n").value.trim(),grupo:fG,artist:okM(fA),unit:okM(fU),era:kind!=="prod"?okEra(fE):"",go:fO,tags:[...fT],price:parseFloat($("f_p").value)||0,img,imgBack:kind==="pc"?reversePhoto():"",type};
+ <div class="fbar">${officialSaveControl("okCol",!cur&&!prefill,kind)}<button class="sec" onclick="${prefill?"officialCancelImport()":"closeM()"}">Cancelar</button>${cur?`<button class="sec" style="margin-left:auto" onclick="delCol()">Borrar</button>`:""}</div></div>`)}
+function okCol(share=false){if(!officialContributionAllowed(share))return;if(!img)return alert("Agrega la foto");if(!canSavePiece())return;const type=currentPieceType(),kind=orderPieceKind({type}),o={name:$("f_n").value.trim(),grupo:fG,artist:okM(fA),unit:okM(fU),era:kind!=="prod"?okEra(fE):"",go:fO,tags:[...fT],price:parseFloat($("f_p").value)||0,img,imgBack:kind==="pc"?reversePhoto():"",type};
  const created=!cur,item=cur?Object.assign(cur,o):{id:String(Date.now()),manual:true,status:"En casa",...o};
- if(created)S.col.push(item);
- finishPieceSave(item,"col",created)}
+ if(created){officialImportFinish(item);S.col.push(item)}
+ finishPieceSave(item,"col",created,share)}
 function delCol(){if(confirm("¿Borrar de tu colección?")){S.col=S.col.filter(i=>i!==cur);S.corder=(S.corder||[]).filter(x=>x!=cur.id);save();closeM();render()}}
 function viewC(id){if(dragBlock)return;const i=S.col.find(x=>x.id==id);if(!i)return;
  $("sheet").innerHTML='<div class="vw">'+hd(i.type==="Postcard"?"Postcard":i.type==="PC"?"Photocard":"Artículo",`editCol('${i.id}')`)+pic(i)+((i.tags||[]).length?`<div class="ctags" style="margin:2px 0 10px">${i.tags.map(g=>`<span class="ctag" style="${tcol(g)};font-size:12px;padding:3px 10px">${esc(g)}</span>`).join("")}</div>`:"")+kv("Nombre",i.name)+kv("GO",i.go)+kv("Grupo",i.grupo)+kv("Artista",arName(i.artist))+kv("Unit",arName(i.unit))+kv("Era",eraNm(i.era))+kv("Precio",i.price?money(i.price):"")+`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="sec" onclick="closeV()">Cerrar</button>${i.img?`<button class="sec" onclick="buscarId('${i.id}',false)">Buscar origen</button>`:""}</div><div id="bres" class="mu" style="margin-top:8px"></div></div>`;
@@ -5072,7 +5134,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.74",VK="mypoca-ver";
+const APP_VER="1.76",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -6417,6 +6479,7 @@ function startAvailableApp(){
    if(!appAccessOpen()||meId()!==user)return;
    render();
    loadMyTags();
+   officialScheduleOutbox();
    if(S.profile?.pub)pubPush().then(()=>{pubMsg="Publicado "+hora()}).catch(()=>{});
   });
   loadNotifs();
@@ -6498,6 +6561,796 @@ async function signInForMaintenance(form){
   startAvailableApp();
  }catch(e){status.textContent=wErr(e.message)}
  finally{button.disabled=false;$("maintenance-password").value=""}
+}
+
+/* Catálogo editorial. Las fichas aprobadas y los aportes viven fuera del respaldo personal. */
+const officialTables={
+ inventory:"mypoca_catalog_inventory",
+ groups:"mypoca_catalog_groups",origins:"mypoca_catalog_origins",
+ cards:"mypoca_catalog_cards",submissions:"mypoca_catalog_submissions"
+};
+const officialSections={members:"Miembros",album:"Álbumes",event:"Eventos",other:"Otros",info:"Información"};
+const officialOriginLabels={album:"Álbum",event:"Evento",other:"Otros"};
+const officialGroupFields="id,name,debut,agency,members,info,published";
+const officialCardFields="id,group_id,origin_id,name,member,unit,version,tags,notes,front,back,thumb";
+const officialQueueFields="id,author_id,name,group_name,member,unit,origin,tags,has_back,source_front,source_back,created_at";
+const officialPageSize=18;
+const officialMemo=new Map();
+const officialCatalogIcon=ic('<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M8 5v15m5-7 2 2 3-4"/>');
+let officialIdentity="",officialLocation=null,officialImport=null;
+
+function officialEntry(){
+ return `<button type="button" class="official-entry" onclick="officialOpen({view:'groups'})">
+  <span class="official-entry-icon">${officialCatalogIcon}</span>
+  <span class="official-entry-copy"><strong>Catálogo</strong><small>Explora photocards por grupo, miembro y era</small></span>
+  <span class="official-entry-arrow" aria-hidden="true">›</span>
+ </button>`;
+}
+function officialPhoto(path){
+ return typeof path==="string"&&/^(thumb|photo)\/[a-f0-9]{64}\.jpg$/.test(path)
+  ? SB+"/storage/v1/object/public/catalog-photos/"+path : "";
+}
+function officialQuery(table,params){
+ return officialTables[table]+"?"+new URLSearchParams(params);
+}
+function officialSearch(value){
+ return String(value||"").trim().slice(0,60).replace(/[\\%*_]/g,"");
+}
+function officialInvalidate(){officialMemo.clear()}
+function officialRead(table,params,fresh=false){
+ const path=officialQuery(table,params),time=Date.now();
+ const old=officialMemo.get(path);
+ if(!fresh&&old&&time<old.until)return old.promise;
+ const promise=api("GET",path);
+ const entry={until:time+120000,promise};
+ officialMemo.set(path,entry);
+ if(officialMemo.size>48)officialMemo.delete(officialMemo.keys().next().value);
+ promise.catch(()=>{if(officialMemo.get(path)===entry)officialMemo.delete(path)});
+ return promise;
+}
+async function officialOne(table,id,fields){
+ const [row]=await officialRead(table,{select:fields,id:"eq."+id,limit:1});
+ if(!row)throw new Error("Esta ficha ya no está disponible.");
+ return row;
+}
+function officialFrame(title,back){
+ return `<section class="vw official-catalog">
+ <header class="official-top"><button type="button" class="sec sm" onclick="officialBack()">${back?"‹ Volver":"‹ Collect Book"}</button>
+ <button type="button" class="sec sm" onclick="closeM()" aria-label="Cerrar catálogo">Cerrar</button></header>
+ <h3>${esc(title)}</h3><div id="official-body" aria-live="polite"><p class="mu">Cargando catálogo…</p></div></section>`;
+}
+function officialBack(){
+ if(officialLocation?.back)officialOpen(officialLocation.back);
+ else closeM();
+}
+function officialLink(label,action,kind="sec sm"){
+ return `<button type="button" class="${kind}" onclick="${action}">${esc(label)}</button>`;
+}
+function officialInput(label,name,value="",max=120,type="text"){
+ return `<label class="official-field">${label}<input name="${name}" type="${type}" maxlength="${max}" value="${esc(value||"")}"></label>`;
+}
+function officialSearchForm(value,label){
+ return `<form class="official-search" onsubmit="officialFilter(event)">
+ <input type="search" name="search" maxlength="60" value="${esc(value||"")}" aria-label="${esc(label)}" placeholder="${esc(label)}">
+ <button class="sec sm">Buscar</button></form>`;
+}
+function officialFilter(event){
+ event.preventDefault();
+ const search=officialSearch(new FormData(event.currentTarget).get("search"));
+ officialOpen({...officialLocation,search});
+}
+function officialTabs(id,section){
+ return `<div class="official-tabs" aria-label="Secciones del grupo">${Object.entries(officialSections).map(([key,label])=>
+  `<button type="button" class="ch ${key===section?"on":""}" aria-pressed="${key===section}" onclick="officialGroupTab(${id},'${key}')">${label}</button>`).join("")}</div>`;
+}
+function officialGroupTab(id,section){
+ officialOpen({view:"group",id,section,back:officialLocation.back});
+}
+function officialGo(view,id){
+ officialOpen({view,id,back:officialLocation});
+}
+function officialSelect(index){
+ const row=$("official-body")?.rows?.[index];
+ if(!row)return;
+ if(officialLocation.view==="groups")officialGo("group",row.id);
+ else if(officialLocation.view==="group")officialOpen({
+  view:"cards",group:officialLocation.id,section:officialLocation.section,
+  ...(typeof row==="string"?{member:row}:{origin:row.id}),back:officialLocation
+ });
+ else if(officialLocation.view==="cards")officialGo("detail",row.id);
+ else if(officialLocation.view==="queue")officialOpen({view:"editor",submission:row,back:officialLocation});
+ else if(officialLocation.view==="inventory"){
+  if(officialLocation.group)officialGo("editor",row.id);
+  else officialOpen({view:"inventory",group:row,back:officialLocation});
+ }
+}
+function officialRows(view,rows,start){
+ return rows.map((row,index)=>{
+  const i=start+index,select=`officialSelect(${i})`;
+  if(view==="cards"){
+   const photo=officialPhoto(row.thumb);
+   return `<button type="button" class="official-card" onclick="${select}">
+    <span class="official-card-image"><img src="${esc(photo)}" alt="" width="240" height="360" loading="lazy" decoding="async"></span>
+    <strong>${esc(row.name)}</strong>${row.member||row.unit?`<small>${esc(row.member||row.unit)}</small>`:""}</button>`;
+  }
+  const name=typeof row==="string"?row:row.name;
+  const sub=view==="queue"?[row.group_name,row.member||row.unit,row.origin].filter(Boolean).join(" · "):row.released||"";
+  return `<button type="button" class="official-row" onclick="${select}"><span><strong>${esc(name)}</strong>${sub?`<small>${esc(sub)}</small>`:""}</span><span aria-hidden="true">›</span></button>`;
+ }).join("");
+}
+async function officialList(node,table,params,view,empty){
+ node.rows=[];
+ node.innerHTML+=`<div class="${view==="cards"?"official-grid":"official-list"}" data-official-list></div>
+ <div data-official-more role="status"></div>`;
+ const list=node.querySelector("[data-official-list]"),more=node.querySelector("[data-official-more]");
+ let cursor=null;
+ const append=async()=>{
+  more.innerHTML='<p class="mu">Cargando…</p>';
+  try{
+   const queue=view==="queue";
+   const next=cursor?(queue?{or:`(created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id}))`}:{id:"gt."+cursor.id}):{};
+   const page=await officialRead(table,{...params,...next,order:queue?"created_at.desc,id.desc":"id.asc",limit:officialPageSize+1},queue);
+   if(!node.isConnected||node!==$("official-body")||!$("modal").classList.contains("on"))return;
+   const rows=page.slice(0,officialPageSize);
+   list.insertAdjacentHTML("beforeend",officialRows(view,rows,node.rows.length));
+   node.rows.push(...rows);
+   if(rows.length)cursor=rows.at(-1);
+   more.innerHTML=page.length>officialPageSize?officialLink("Cargar más","this.parentElement.more()"):
+    node.rows.length?"":`<p class="mu official-empty">${esc(empty)}</p>`;
+  }catch(e){if(node.isConnected)more.innerHTML=`<p class="mu">${esc(officialError(e))}</p>`+officialLink("Reintentar","this.parentElement.more()")}
+ };
+ more.more=append;
+ await append();
+}
+function officialError(error){
+ if(/23505/.test(error.message))return "Ya existe un registro con estos datos. Revisa si corresponde a una ficha existente.";
+ return /PGRST20[245]|schema cache|does not exist/i.test(error.message)
+  ?"El catálogo aún está en preparación."
+  : /^Esta ficha|^Elige|^La foto|^La imagen|^Este aporte|^Tu sesión/.test(error.message)
+   ?error.message:"No se pudo completar la acción. Intenta de nuevo.";
+}
+async function officialOpen(location){
+ if(!imgOn()){toast("Inicia sesión para abrir el catálogo.");return}
+ if(officialIdentity!==meId()){officialInvalidate();officialIdentity=meId()}
+ officialLocation=location;
+ const titles={groups:"Catálogo",group:"Grupo",cards:"Photocards",detail:"Photocard",queue:"Panel del catálogo",
+  inventory:location.group?.group_name||"Inventario de mypoca",
+  editor:location.card?"Editar photocard":"Revisar photocard",groupEdit:"Editar grupo",contribute:"Aportar una photocard",choose:"Elige una photocard"};
+ openM(officialFrame(titles[location.view],location.back));
+ $("sheet").scrollTop=0;
+ const node=$("official-body"),live=()=>node===$("official-body")&&meId()===officialIdentity&&$("modal").classList.contains("on");
+ try{
+  const search=location.search?{name:"ilike.*"+location.search+"*"}:{};
+  if(location.view==="groups"){
+   node.innerHTML=`<p class="official-notice"><strong>Catálogo en prueba</strong><span>Estamos revisando las photocards y añadiendo grupos poco a poco. Gracias por tu paciencia mientras crece el catálogo de mypoca 💙</span></p>
+   <div class="official-actions">${officialLink("Aportar una photocard","officialGo('choose')")}${isAdmin()?officialLink("Panel de revisión","officialGo('queue')"):""}</div>
+   ${officialSearchForm(location.search,"Buscar grupos")}`;
+   await officialList(node,"groups",{select:"id,name",published:"eq.true",...search},"groups","Pronto habrá más grupos para explorar.");
+  }else if(location.view==="group"){
+   const group=await officialOne("groups",location.id,officialGroupFields);
+   if(!live())return;
+   const section=location.section||"members";
+   node.previousElementSibling.textContent=group.name;
+   node.innerHTML=officialTabs(group.id,section);
+   if(section==="info")node.innerHTML+=`<div class="official-info">${kv("Agencia",group.agency)+kv("Debut",group.debut)}<p>${esc(group.info||"Pronto habrá más información de este grupo.")}</p></div>`;
+   else if(section==="members"){
+    node.rows=group.members||[];
+    node.innerHTML+=`<div class="official-list">${officialRows("group",node.rows,0)}</div>
+     ${officialLink("Ver todas las photocards","officialAllCards()")}`;
+   }else{
+    node.innerHTML+=officialSearchForm(location.search,"Buscar "+officialSections[section].toLowerCase());
+    await officialList(node,"origins",{select:"id,name,released",group_id:"eq."+group.id,kind:"eq."+section,...search},"group","Aún no hay entradas en esta sección.");
+   }
+  }else if(location.view==="cards"){
+   const source=location.origin?await officialOne("origins",location.origin,"id,name"):null;
+   if(!live())return;
+   node.previousElementSibling.textContent=source?.name||location.member||"Todas las photocards";
+   node.innerHTML=officialSearchForm(location.search,"Buscar photocards");
+   const filter=location.origin?{origin_id:"eq."+location.origin}:location.member?{member_key:"eq."+location.member.trim().toLowerCase()}:{};
+   await officialList(node,"cards",{select:"id,name,member,unit,thumb",group_id:"eq."+location.group,...filter,...search},"cards","Aún no hay photocards en esta sección.");
+  }else if(location.view==="detail"){
+   const detail=await officialOne("cards",location.id,officialCardFields+",mypoca_catalog_groups(name),mypoca_catalog_origins(name,kind)");
+   if(!live())return;
+   node.card=detail;
+   node.previousElementSibling.textContent=detail.name;
+   officialDetail(node,detail);
+  }else if(location.view==="choose")officialChoose(node,location);
+  else if(location.view==="contribute")officialContributionForm(node,location.piece);
+  else if(location.view==="queue"&&isAdmin())await officialQueue(node,location);
+  else if(location.view==="inventory"&&isAdmin())await officialInventory(node,location);
+  else if(location.view==="groupEdit"&&isAdmin())await officialGroupEditor(node,location,live);
+  else if(location.view==="editor"&&isAdmin())await officialEditor(node,location,live);
+  else node.textContent="Esta sección está reservada a la cuenta creadora.";
+ }catch(e){if(live())node.innerHTML=`<p class="mu">${esc(officialError(e))}</p>`+officialLink("Reintentar","officialOpen(officialLocation)")}
+}
+function officialAllCards(){
+ officialOpen({view:"cards",group:officialLocation.id,back:officialLocation});
+}
+function officialDetail(node,card){
+ const front=officialPhoto(card.front),back=officialPhoto(card.back);
+ node.innerHTML=`<figure class="official-detail-photo">${back?twoSidedCard(front,back):
+  `<img src="${esc(front)}" alt="${esc(card.name)}" decoding="async">`}</figure>
+ <div class="official-info">${kv("Grupo",card.mypoca_catalog_groups?.name)+kv("Miembro",card.member)+kv("Unit",card.unit)
+  +kv("Origen",card.mypoca_catalog_origins?.name)+kv("Categoría",officialOriginLabels[card.mypoca_catalog_origins?.kind])+kv("Versión",card.version)}
+  ${card.notes?`<p>${esc(card.notes)}</p>`:""}</div>
+ ${wishlistTags(card.tags)}
+ <div class="official-actions official-detail-actions">${officialLink("Agregar a Pedidos","officialAdd('ped')","pri")}
+ ${officialLink("Agregar a Colección","officialAdd('col')","sec")}
+ ${isAdmin()?officialLink("Editar ficha","officialEditDetail()"):""}</div>`;
+}
+function officialEditDetail(){
+ const card=$("official-body")?.card;
+ if(card)officialOpen({view:"editor",card,back:officialLocation});
+}
+function officialAdd(section){
+ const card=$("official-body")?.card,front=officialPhoto(card?.front);
+ if(!card||!front)return;
+ const group=card.mypoca_catalog_groups?.name;
+ if(!group||!card.mypoca_catalog_origins?.name)return;
+ const groupName=allG().find(name=>catalogKey(name)===catalogKey(group))||group;
+ const refs={};
+ const memberRef=(name,kind)=>{
+  if(!name)return "";
+  const found=arList(groupName,kind).find(m=>catalogKey(m.name)===catalogKey(name));
+  if(found)return found.id;
+  refs[kind]={id:nid(),group:groupName,name,kind,img:""};
+  return refs[kind].id;
+ };
+ const origin=card.mypoca_catalog_origins.name;
+ const era=eraList(groupName).find(e=>catalogKey(e.name)===catalogKey(origin));
+ if(!era)refs.era={id:nid(),group:groupName,name:origin,img:""};
+ const piece={
+  name:card.name,grupo:groupName,artist:memberRef(card.member,"artist"),unit:memberRef(card.unit,"unit"),
+  era:era?.id||refs.era.id,tags:card.tags,type:"PC",img:front,imgBack:officialPhoto(card.back),
+  country:"Corea",box:"",status:"Pendiente",price:"",det:""
+ };
+ const draft={group:groupName,refs,catalogId:card.id};
+ if(section==="ped")edit(null,piece,draft);
+ else editCol(null,piece,draft);
+}
+function officialImportMember(id){
+ return Object.values(officialImport?.refs||{}).find(m=>m.kind&&m.id===id);
+}
+function officialCancelImport(){
+ officialImport=null;
+ if(officialLocation?.view==="detail")officialOpen(officialLocation);
+ else closeM();
+}
+function officialImportFinish(piece){
+ if(!officialImport)return;
+ const {refs,catalogId}=officialImport;
+ if(refs.artist?.id===piece.artist)AR().push(refs.artist);
+ if(refs.unit?.id===piece.unit)AR().push(refs.unit);
+ if(refs.era?.id===piece.era)ER().push(refs.era);
+ piece.catalogId=catalogId;
+}
+function officialChoose(node,location){
+ const search=catalogKey(location.search);
+ const pieces=allItems().filter(item=>item.img&&orderPieceKind(item)==="pc"&&
+  (!search||catalogKey([item.name,item.grupo,arName(item.artist)].join(" ")).includes(search)));
+ node.pieces=pieces.slice(0,30);
+ node.innerHTML=`<p class="mu">Elige una photocard de tus Pedidos, Colección o Wishlist que quieras compartir.</p>
+ ${officialSearchForm(location.search,"Buscar en tus photocards")}<div class="official-list">${node.pieces.map((piece,index)=>
+  `<button type="button" class="official-row" onclick="officialChoosePiece(${index})"><span><strong>${esc(piece.name||"Photocard")}</strong><small>${esc(piece.grupo||"Sin grupo")}</small></span><span>›</span></button>`).join("")}</div>
+ ${pieces.length>30?'<p class="mu">Mostramos 30 resultados. Usa el buscador para encontrar otra photocard.</p>':""}
+ ${!pieces.length?'<p class="mu">No encontramos photocards con foto.</p>':""}`;
+}
+function officialChoosePiece(index){
+ const piece=$("official-body")?.pieces?.[index];
+ if(piece)officialOpen({view:"contribute",piece,back:officialLocation});
+}
+function officialContributionForm(node,piece){
+ node.innerHTML=`<p class="official-notice">Envía la foto y los datos de esta photocard a revisión. Si se aprueba, podrán aparecer en el catálogo de mypoca.</p>
+ <form class="official-form" onsubmit="officialSend(event)">
+ ${officialInput("Nombre","name",piece.name,120)}
+ ${officialInput("Grupo","group_name",piece.grupo,60)}
+ ${officialInput("Miembro","member",arName(piece.artist),60)}
+ ${officialInput("Unit","unit",arName(piece.unit),60)}
+ ${officialInput("Álbum, evento u otro origen","origin",eraNm(piece.era),100)}
+ ${officialInput("Tags separados por comas","tags",(piece.tags||[]).join(", "),700)}
+ ${piece.imgBack?'<label class="official-check"><input name="back" type="checkbox" checked> Incluir foto del reverso</label>':""}
+ <label class="official-check"><input name="consent" type="checkbox" required> Tengo permiso para compartir estas fotos en el catálogo.</label>
+ <button class="pri">Enviar a revisión</button><p class="mu" data-form-status role="status"></p></form>`;
+}
+function officialTags(value){
+ return mergeCatalogTags([],String(value||"").split(",")).slice(0,16).map(tag=>[...tag].slice(0,60).join(""));
+}
+function officialFields(form,fields){
+ const data=new FormData(form);
+ return Object.fromEntries(fields.map(key=>[key,String(data.get(key)||"").trim()]));
+}
+async function officialStorage(bucket,path,method,blob){
+ if(!imgOn())throw new Error("Tu sesión ha cambiado.");
+ await ensureTok();
+ const base=SB+"/storage/v1/object/";
+ const url=base+(method==="GET"?"authenticated/":"")+bucket+(path?"/"+path:"");
+ const response=await fetch(url,{method,headers:{
+  apikey:KEYP,Authorization:"Bearer "+auth.access_token,
+  ...(blob?{"Content-Type":"image/jpeg","Cache-Control":bucket==="catalog-photos"?"max-age=31536000":"no-store"}:{}),
+  ...(method==="DELETE"?{"Content-Type":"application/json"}:{})
+ },body:method==="DELETE"?JSON.stringify({prefixes:blob}):blob});
+ if(!response.ok){
+  const message=await response.text();
+  if(method==="POST"&&(response.status===409||/Duplicate|already exists/i.test(message)))return;
+  throw new Error(message||"Storage "+response.status);
+ }
+ return method==="GET"?response.blob():undefined;
+}
+async function officialBitmap(source){
+ let file=source;
+ if(typeof source==="string"){
+  if(!isData(source)&&!isRemote(source)&&!source.startsWith(SB+"/storage/v1/object/public/catalog-photos/"))
+   throw new Error("La foto no está disponible en mypoca. Vuelve a guardarla desde la galería.");
+  const response=await fetch(source);
+  if(!response.ok)throw new Error("La foto no está disponible.");
+  file=await response.blob();
+ }
+ if(!file?.size||file.size>24*1024*1024)throw new Error("La imagen debe pesar menos de 24 MB.");
+ const url=URL.createObjectURL(file);
+ const image=new Image();
+ try{
+  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("La imagen no se pudo leer."));image.src=url});
+  return image;
+ }finally{URL.revokeObjectURL(url)}
+}
+async function officialResize(image,limit,maxBytes){
+ const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+ for(let pass=0;pass<6;pass++){
+  const ratio=Math.min(1,limit*.8**pass/Math.max(image.naturalWidth,image.naturalHeight));
+  canvas.width=Math.max(1,Math.round(image.naturalWidth*ratio));
+  canvas.height=Math.max(1,Math.round(image.naturalHeight*ratio));
+  ctx.fillStyle="white";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  for(const quality of [.83,.7,.56]){
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+   if(blob?.type==="image/jpeg"&&blob.size<=maxBytes)return blob;
+  }
+ }
+ throw new Error("La imagen es demasiado grande. Prueba con una foto más pequeña.");
+}
+async function officialWritePhoto(image,thumb=false){
+ const file=await officialResize(image,thumb?300:840,thumb?20000:75000);
+ const hash=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
+ const path=(thumb?"thumb/":"photo/")+Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,"0")).join("")+".jpg";
+ await officialStorage("catalog-photos",path,"POST",file);
+ return path;
+}
+function officialFormBusy(form,work){
+ if(form.dataset.busy)return;
+ const status=form.querySelector("[data-form-status]"),button=form.querySelector("button[type=submit],button:not([type])");
+ form.dataset.busy="1";
+ if(button)button.disabled=true;
+ status.textContent="Guardando…";
+ return work().catch(e=>{status.textContent=officialError(e)}).finally(()=>{
+  delete form.dataset.busy;
+  if(button)button.disabled=false;
+ });
+}
+function officialSend(event){
+ event.preventDefault();
+ const form=event.currentTarget,piece=officialLocation.piece,user=meId();
+ const fields=officialFields(form,["name","group_name","member","unit","origin","tags"]);
+ fields.tags=officialTags(fields.tags);
+ const hasBack=new FormData(form).has("back");
+ return officialFormBusy(form,async()=>{
+  if(!fields.name||!fields.group_name)throw new Error("Elige un nombre y un grupo para el aporte.");
+  // Conserva la misma clave al reintentar. No duplica el aporte si se pierde la respuesta.
+  const id=form.dataset.submission||=crypto.randomUUID();
+  const base=user+"/"+id+"/";
+  const params={select:"id",id:"eq."+id,limit:1};
+  const [saved]=await officialRead("submissions",params,true);
+  if(!saved){
+   const front=await officialResize(await officialBitmap(piece.img),840,75000);
+   const back=hasBack?await officialResize(await officialBitmap(piece.imgBack),840,75000):null;
+   if(user!==meId())throw new Error("Tu sesión ha cambiado.");
+   await officialStorage("catalog-submissions",base+"front.jpg","POST",front);
+   if(back)await officialStorage("catalog-submissions",base+"back.jpg","POST",back);
+   await api("POST",officialTables.submissions,{...fields,id,has_back:hasBack},{Prefer:"return=minimal"});
+  }
+  if(form.isConnected){officialBack();toast("Photocard enviada a revisión.")}
+ });
+}
+async function officialQueue(node,location){
+ node.innerHTML=`<div class="official-actions">${officialLink("Nueva ficha","officialGo('editor')","pri sm")}
+ ${officialLink("Gestionar grupos","officialGo('groupEdit')")}
+ ${officialLink("Inventario de mypoca","officialGo('inventory')")}
+ ${officialLink("Actualizar aportes","officialOpen(officialLocation)")}</div>
+ <p class="mu">Los aportes son privados hasta que apruebes una ficha y publiques su grupo.</p>
+ <form class="official-search" onsubmit="officialFilter(event)">
+ <input type="search" name="search" maxlength="60" value="${esc(location.search||"")}" placeholder="Filtrar por grupo" aria-label="Filtrar por grupo">
+ <button class="sec sm">Buscar</button></form>`;
+ const filter=location.search?{group_name:"ilike.*"+location.search+"*"}:{};
+ await officialList(node,"submissions",{select:officialQueueFields,status:"eq.pending",...filter},"queue","No hay aportes pendientes para revisar.");
+}
+async function officialGroupEditor(node,location,live){
+ let group=null;
+ if(location.id)group=await officialOne("groups",location.id,officialGroupFields);
+ if(!live())return;
+ const known=allG().slice(0,120);
+ node.innerHTML=`<form class="official-search" onsubmit="officialFilter(event)">
+ <input type="search" name="search" maxlength="60" value="${esc(location.search||"")}" placeholder="Buscar grupos del catálogo" aria-label="Buscar grupos del catálogo"><button class="sec sm">Buscar</button></form>
+ <div data-official-group-list></div>
+ <form class="official-form" onsubmit="officialSaveGroup(event)">
+ <h4>${group?"Editar "+esc(group.name):"Nuevo grupo"}</h4>
+ ${officialInput("Nombre del grupo","name",group?.name,60)}
+ ${!group&&known.length?`<label class="official-field">Usar un grupo de mi biblioteca<select onchange="officialMyGroup(this)"><option value="">Elige un grupo</option>${known.map(g=>`<option>${esc(g)}</option>`).join("")}</select></label>`:""}
+ ${officialInput("Agencia","agency",group?.agency,120)}
+ ${officialInput("Fecha de debut","debut",group?.debut,10,"date")}
+ <label class="official-field">Miembros separados por comas<textarea name="members" rows="2" maxlength="3600">${esc(group?.members?.join(", "))}</textarea></label>
+ <label class="official-field">Información del grupo<textarea name="info" rows="3" maxlength="1500">${esc(group?.info)}</textarea></label>
+ <label class="official-check"><input name="published" type="checkbox" ${group?.published?"checked":""}> Mostrar el grupo en el catálogo</label>
+ <button class="pri">Guardar grupo</button><p class="mu" data-form-status role="status"></p></form>`;
+ const list=node.querySelector("[data-official-group-list]");
+ const filter=location.search?{name:"ilike.*"+location.search+"*"}:{};
+ const rows=await officialRead("groups",{select:"id,name,published",order:"name.asc",limit:21,...filter});
+ if(!live())return;
+ list.innerHTML=`<div class="official-actions">${rows.slice(0,20).map(row=>officialLink(row.name+(row.published?"":" · Borrador"),`officialManageGroup(${row.id})`)).join("")}
+ ${group?officialLink("+ Nuevo grupo","officialManageGroup()"):""}</div>${rows.length>20?'<p class="mu">Escribe el nombre para ver más grupos.</p>':""}`;
+}
+function officialManageGroup(id){
+ officialOpen({...officialLocation,id});
+}
+function officialMyGroup(select){
+ const form=select.form,group=select.value;
+ if(!group)return;
+ form.elements.name.value=group;
+ form.elements.members.value=arList(group,"artist").map(member=>member.name).join(", ");
+}
+function officialSaveGroup(event){
+ event.preventDefault();
+ const form=event.currentTarget,id=officialLocation.id;
+ return officialFormBusy(form,async()=>{
+  const fields=officialFields(form,["name","agency","debut","members","info"]);
+  if(!fields.name)throw new Error("Elige un nombre para el grupo.");
+  fields.members=mergeCatalogTags([],fields.members.split(",")).slice(0,60).map(member=>[...member].slice(0,60).join(""));
+  fields.debut||=null;
+  fields.published=new FormData(form).has("published");
+  const path=id?officialQuery("groups",{id:"eq."+id}):officialTables.groups;
+  const [group]=await api(id?"PATCH":"POST",path,fields,{Prefer:"return=representation"});
+  officialInvalidate();
+  if(form.isConnected){officialManageGroup(group.id);toast("Grupo guardado.")}
+ });
+}
+async function officialEditor(node,location,live){
+ const {card}=location;
+ let submission=location.submission;
+ if(!submission&&!card&&location.id){
+  const [source]=await officialRead("inventory",{id:"eq."+location.id,select:"id,name,group_name,origin,tags,source_front,source_back,status",limit:1},true);
+  if(!live())return;
+  if(!source||source.status!=="pending")throw new Error("Esta ficha ya no está disponible para revisión.");
+  submission={...source,inventory:true,has_back:!!source.source_back};
+  location.submission=submission;
+ }
+ const source=card||submission||{};
+ const group=card?.mypoca_catalog_groups?.name||submission?.group_name||"";
+ const origin=card?.mypoca_catalog_origins?.name||submission?.origin||"";
+ node.selectedPhotos={front:submission||null,back:submission?.has_back?submission:null};
+ node.innerHTML=`<form class="official-form" onsubmit="officialSaveCard(event)">
+ ${submission?`<div class="official-actions">${submission.inventory?"":officialLink("Comparar aportes","officialCompare()")}${officialLink("Buscar ficha existente","officialFindExisting()")}</div><div data-official-comparison></div>`:""}
+ <div class="official-editor-photos">${["front","back"].map(side=>`<div><strong>${side==="front"?"Frente":"Reverso"}</strong>
+ <div data-review-photo="${side}" class="official-preview"><p class="mu">Sin foto</p></div>
+ <label class="official-field">Subir otra imagen<input type="file" accept="image/*" name="${side}" onchange="officialSelectFile(this)"></label>
+ ${side==="back"?'<label class="official-check"><input type="checkbox" name="remove_back"> Quitar reverso</label>':""}</div>`).join("")}</div>
+ ${officialInput("Nombre","name",source.name,120)}
+ ${officialInput("Grupo","group",group,60)}
+ ${officialInput("Miembro","member",source.member,60)}
+ ${officialInput("Unit","unit",source.unit,60)}
+ <label class="official-field">Categoría<select name="kind">${Object.entries(officialOriginLabels).map(([key,label])=>
+  `<option value="${key}" ${(card?.mypoca_catalog_origins?.kind||"album")===key?"selected":""}>${label}</option>`).join("")}</select></label>
+ ${officialInput("Álbum, evento u otro origen","origin",origin,100)}
+ ${officialInput("Versión","version",source.version,120)}
+ ${officialInput("Tags separados por comas","tags",(source.tags||[]).join(", "),700)}
+ <label class="official-field">Información adicional<textarea name="notes" rows="3" maxlength="700">${esc(source.notes||"")}</textarea></label>
+ ${submission?.inventory?'<label class="official-check"><input type="checkbox" required> Tengo permiso para publicar las imágenes de esta ficha.</label>':""}
+ <p class="mu">Si el grupo es nuevo, quedará como borrador. Puedes mostrarlo desde Gestionar grupos.</p>
+ <div class="official-actions"><button type="submit" class="pri">${card?"Guardar cambios":"Guardar ficha aprobada"}</button>
+ ${submission?officialLink("Rechazar","officialResolve()"):""}</div>
+ <p class="mu" data-form-status role="status"></p></form>`;
+ await Promise.all(["front","back"].map(side=>officialPreview(node,side,live)));
+}
+function officialSubmissionPath(row,side){return row.author_id+"/"+row.id+"/"+side+".jpg"}
+async function officialSubmissionImage(row,side){
+ if(!row.source_front)return officialStorage("catalog-submissions",officialSubmissionPath(row,side),"GET");
+ const path=side==="back"?row.source_back:row.source_front;
+ if(!path||!officialOwnPhoto(IMGB+path,path.split("/")[0]))throw new Error("La foto no está disponible.");
+ const response=await fetch(IMGB+path,{cache:"force-cache"});
+ if(!response.ok)throw new Error("La foto no está disponible.");
+ return response.blob();
+}
+async function officialPreview(node,side,live=()=>node.isConnected&&node===$("official-body")){
+ const target=node.querySelector('[data-review-photo="'+side+'"]');
+ if(!target)return;
+ const version=target.version=Symbol(),form=node.querySelector("form.official-form");
+ const file=form.elements[side].files[0],current=node.selectedPhotos[side],card=officialLocation.card;
+ if(!file&&!current&&!card?.[side])return;
+ target.innerHTML='<p class="mu">Cargando foto…</p>';
+ let temporary="";
+ try{
+  const url=file||current?(temporary=URL.createObjectURL(file||await officialSubmissionImage(current,side))):officialPhoto(card[side]);
+  if(!live()||target.version!==version)return;
+  const image=new Image();
+  image.alt=side==="front"?"Frente de revisión":"Reverso de revisión";
+  if(temporary){
+   const local=temporary;
+   image.onload=image.onerror=()=>URL.revokeObjectURL(local);
+  }
+  image.src=url;
+  target.replaceChildren(image);
+  temporary="";
+ }catch(e){if(live()&&target.version===version)target.innerHTML='<p class="mu">No se pudo cargar esta foto.</p>'}
+ finally{if(temporary)URL.revokeObjectURL(temporary)}
+}
+function officialSelectFile(input){
+ if(input.name==="back"&&input.files.length)input.form.elements.remove_back.checked=false;
+ officialPreview($("official-body"),input.name);
+}
+async function officialCompare(){
+ const node=$("official-body"),target=node.querySelector("[data-official-comparison]"),submission=officialLocation.submission;
+ const request=target.request=Symbol(),form=node.querySelector("form");
+ const filter=(form.elements.group.value||submission.group_name).trim();
+ target.innerHTML='<p class="mu">Buscando otros aportes del grupo…</p>';
+ try{
+  const rows=await officialRead("submissions",{select:officialQueueFields,status:"eq.pending",
+   group_key:"eq."+filter.toLowerCase(),id:"neq."+submission.id,order:"created_at.desc",limit:24},true);
+  if(!target.isConnected||target.request!==request)return;
+  const key=catalogKey(form.elements.name.value);
+  target.candidates=[submission,...rows.sort((a,b)=>Number(catalogKey(b.name)===key)-Number(catalogKey(a.name)===key))];
+  target.innerHTML=`<p class="mu">Abre una foto de otro aporte para compararla con la selección actual.</p><div class="official-list">${target.candidates.map((row,index)=>
+   `<div class="official-candidate"><strong>${esc(row.name)}</strong><small>${esc([row.member||row.unit,row.origin].filter(Boolean).join(" · "))}</small>
+   <div class="official-actions">${officialLink("Ver frente",`officialComparePhoto(${index},'front')`)}${row.has_back?officialLink("Ver reverso",`officialComparePhoto(${index},'back')`):""}</div></div>`).join("")}
+   </div>${!rows.length?'<p class="mu">Todavía no hay otros aportes para este grupo.</p>':""}<div data-candidate-photo></div>`;
+ }catch(e){if(target.isConnected&&target.request===request)target.textContent=officialError(e)}
+}
+async function officialComparePhoto(index,side){
+ const target=$("official-body")?.querySelector("[data-official-comparison]");
+ const destination=target?.querySelector("[data-candidate-photo]"),row=target?.candidates?.[index];
+ if(!destination||!row)return;
+ const request=destination.request=Symbol();
+ destination.innerHTML='<p class="mu">Cargando foto…</p>';
+ destination.scrollIntoView({block:"nearest"});
+ try{
+  const file=await officialSubmissionImage(row,side);
+  if(!destination.isConnected||destination.request!==request)return;
+  const image=new Image(),url=URL.createObjectURL(file);
+  image.onload=image.onerror=()=>URL.revokeObjectURL(url);
+  image.alt=side==="front"?"Frente del aporte":"Reverso del aporte";
+  image.src=url;
+  destination.innerHTML=`<div class="official-preview"></div>`+officialLink(side==="front"?"Usar este frente":"Usar este reverso",`officialTakePhoto(${index},'${side}')`);
+  destination.firstElementChild.append(image);
+ }catch(e){if(destination.isConnected&&destination.request===request)destination.textContent=officialError(e)}
+}
+function officialTakePhoto(index,side){
+ const node=$("official-body"),form=node.querySelector("form");
+ node.selectedPhotos[side]=node.querySelector("[data-official-comparison]").candidates[index];
+ form.elements[side].value="";
+ if(side==="back")form.elements.remove_back.checked=false;
+ officialPreview(node,side);
+ toast(side==="front"?"Frente seleccionado.":"Reverso seleccionado.");
+}
+function officialFindGroup(name){
+ return officialRead("groups",{select:"id,name,published",name_key:"eq."+name.trim().toLowerCase(),limit:1}).then(rows=>rows[0]);
+}
+async function officialFindExisting(){
+ const node=$("official-body"),target=node.querySelector("[data-official-comparison]"),form=node.querySelector("form");
+ const request=target.request=Symbol();
+ target.innerHTML='<p class="mu">Buscando fichas aprobadas…</p>';
+ try{
+  const group=await officialFindGroup(form.elements.group.value);
+  const query=officialSearch(form.elements.name.value);
+  const rows=group?await officialRead("cards",{select:"id,name,member,thumb,mypoca_catalog_origins(name)",group_id:"eq."+group.id,
+   ...(query?{name:"ilike.*"+query+"*"}:{}),limit:12}):[];
+  if(!target.isConnected||target.request!==request)return;
+  target.innerHTML=`<p class="mu">Puedes ajustar el nombre en el formulario y volver a buscar.</p><div class="official-list">${rows.map(row=>
+   `<div class="official-candidate official-existing"><img src="${officialPhoto(row.thumb)}" alt="" loading="lazy"><div><strong>${esc(row.name)}</strong>
+    <small>${esc([row.member,row.mypoca_catalog_origins?.name].filter(Boolean).join(" · "))}</small>${officialLink("Vincular a esta ficha",`officialResolve(${row.id})`)}</div></div>`).join("")}
+   </div>${!rows.length?'<p class="mu">No se encontraron fichas similares.</p>':""}`;
+ }catch(e){if(target.isConnected&&target.request===request)target.textContent=officialError(e)}
+}
+async function officialCleanupAport(row){
+ if(row.source_front)return;
+ const paths=[officialSubmissionPath(row,"front"),...(row.has_back?[officialSubmissionPath(row,"back")]:[])];
+ try{await officialStorage("catalog-submissions","","DELETE",paths)}catch(e){console.warn("No se pudo retirar la copia privada del aporte.")}
+}
+function officialResolve(existing){
+ const location=officialLocation,row=location.submission,form=$("official-body")?.querySelector("form");
+ if(!row||!form||form.dataset.busy)return;
+ if(!confirm(existing?"¿Vincular el aporte a esta ficha?":"¿Rechazar este aporte?"))return;
+ return officialFormBusy(form,async()=>{
+  if(row.inventory)await api("POST","rpc/mypoca_catalog_review_inventory",{item:row.id,fields:null,existing:existing||null});
+  else await api("POST","rpc/mypoca_catalog_publish",{submission:row.id,fields:null,existing:existing||null});
+  officialInvalidate();
+  if(form.isConnected){officialOpen(location.back);toast(existing?"Aporte vinculado.":"Aporte rechazado.")}
+  await officialCleanupAport(row);
+ });
+}
+async function officialWriteRecord(table,fields,id){
+ const [row]=await api(id?"PATCH":"POST",id?officialQuery(table,{id:"eq."+id}):officialTables[table],
+  fields,{Prefer:"return=representation"});
+ officialInvalidate();
+ return row;
+}
+async function officialEnsureGroup(name,member){
+ let group=await officialFindGroup(name);
+ if(!group){
+  try{return await officialWriteRecord("groups",{name,members:member?[member]:[]})}
+  catch(e){if(!/23505/.test(e.message))throw e;officialInvalidate();group=await officialFindGroup(name)}
+ }
+ if(!group)throw new Error("Elige un grupo válido.");
+ return group;
+}
+async function officialEnsureOrigin(group,kind,name){
+ const params={select:"id,name",group_id:"eq."+group,kind:"eq."+kind,name_key:"eq."+name.trim().toLowerCase(),limit:1};
+ const find=async()=>(await officialRead("origins",params))[0];
+ const origin=await find();
+ if(origin)return origin;
+ try{return await officialWriteRecord("origins",{group_id:group,kind,name})}
+ catch(e){if(!/23505/.test(e.message))throw e;officialInvalidate();const existing=await find();if(existing)return existing;throw e}
+}
+function officialSaveCard(event){
+ event.preventDefault();
+ const form=event.currentTarget,location=officialLocation,card=location.card,submission=location.submission,user=meId();
+ const data=new FormData(form),photos={...$("official-body").selectedPhotos};
+ const fields=officialFields(form,["name","group","origin","kind","member","unit","version","tags","notes"]);
+ const {group,origin,kind,...record}=fields;
+ return officialFormBusy(form,async()=>{
+  if(!record.name||!group||!origin)throw new Error("Elige un nombre, un grupo y un origen para la ficha.");
+  const load=async side=>{
+   const file=data.get(side);
+   if(file?.size)return officialBitmap(file);
+   if(photos[side])return officialBitmap(await officialSubmissionImage(photos[side],side));
+   return null;
+  };
+  const front=await load("front"),back=data.has("remove_back")?null:await load("back");
+  if(!front&&!card?.front)throw new Error("Elige una foto para el frente.");
+  if(user!==meId())throw new Error("Tu sesión ha cambiado.");
+  const [frontPath,thumbPath,backPath]=await Promise.all([
+   front?officialWritePhoto(front):card.front,
+   front?officialWritePhoto(front,true):card.thumb,
+   data.has("remove_back")?null:back?officialWritePhoto(back):card?.back||null
+  ]);
+  const target=await officialEnsureGroup(group,record.member);
+  const source=await officialEnsureOrigin(target.id,kind,origin);
+  const body={...record,group_id:target.id,origin_id:source.id,tags:officialTags(record.tags),front:frontPath,thumb:thumbPath,back:backPath};
+  if(card)await officialWriteRecord("cards",body,card.id);
+  else if(submission?.inventory)await api("POST","rpc/mypoca_catalog_review_inventory",{item:submission.id,fields:body,existing:null});
+  else await api("POST","rpc/mypoca_catalog_publish",{submission:submission?.id||null,fields:body,existing:null});
+  officialInvalidate();
+  if(form.isConnected){officialOpen(location.back);toast(target.published?"Ficha guardada.":"Ficha guardada. Publica el grupo cuando esté listo.")}
+  if(submission)await officialCleanupAport(submission);
+ });
+}
+
+
+/* Aportes elegidos al guardar. La cola local reusa las URLs que genera la sincronización. */
+let officialSendTimer,officialSendBusy=false,officialSendFailures=0,officialMissingFlow=false;
+function officialSaveControl(handler,available,kind){
+ if(!available||!imgOn())return `<button class="pri" onclick="${handler}()">Guardar</button>`;
+ return `<button id="official-share-save" type="button" class="pri" title="Envía la foto y sus datos a revisión del catálogo" onclick="${handler}(true)" ${kind==="pc"?"":"hidden"}>Guardar y aportar</button>
+ <button id="official-local-save" type="button" class="${kind==="pc"?"sec":"pri"}" onclick="${handler}()">${kind==="pc"?"Solo guardar":"Guardar"}</button>`;
+}
+function officialUpdateSaveControl(){
+ const share=$("official-share-save"),local=$("official-local-save");
+ if(!share||!local)return;
+ const pc=currentPieceKind()==="pc";
+ share.hidden=!pc;
+ local.className=pc?"sec":"pri";
+ local.textContent=pc?"Solo guardar":"Guardar";
+}
+function officialContributionAllowed(share){
+ if(!share)return true;
+ if(!imgOn()||currentPieceKind()!=="pc"||!img){toast("Agrega una foto e inicia sesión para aportar.");return false}
+ if(!isData(img)&&!officialOwnPhoto(img,meId())){
+  toast("Elige una foto propia para aportar esta photocard.");
+  return false;
+ }
+ return true;
+}
+function officialOwnPhoto(url,user){
+ if(!isRemote(url))return "";
+ const path=url.slice(IMGB.length);
+ return /^[a-f0-9-]{36}\/[a-z0-9]+\.(jpg|jpeg|png|webp|gif)$/.test(path)&&path.startsWith(user+"/")?path:"";
+}
+function officialReadOutbox(user){
+ try{return JSON.parse(localStorage.getItem("mypoca-contributions-"+user))||[]}
+ catch(e){return []}
+}
+function officialWriteOutbox(user,jobs){
+ if(jobs.length)localStorage.setItem("mypoca-contributions-"+user,JSON.stringify(jobs));
+ else localStorage.removeItem("mypoca-contributions-"+user);
+}
+function officialEnqueue(item,section){
+ const user=meId();
+ if(!user)return;
+ try{
+  const jobs=officialReadOutbox(user);
+  jobs.push({id:crypto.randomUUID(),section,itemId:item.id,
+   initial:{name:item.name,group_name:item.grupo,member:arName(item.artist),unit:arName(item.unit),origin:eraNm(item.era),tags:officialTags((item.tags||[]).join(","))}});
+  officialWriteOutbox(user,jobs);
+  officialScheduleOutbox(0);
+  toast("Photocard guardada. Enviando aporte a revisión…");
+ }catch(e){toast("Photocard guardada. Puedes aportar desde el catálogo.")}
+}
+function officialMoveOutbox(from,to){
+ const user=meId();
+ if(!user)return;
+ try{
+  const jobs=officialReadOutbox(user);
+  if(!jobs.some(job=>job.section==="wish"&&job.itemId===from))return;
+  officialWriteOutbox(user,jobs.map(job=>job.section==="wish"&&job.itemId===from?{...job,section:"ped",itemId:to}:job));
+ }catch(e){}
+}
+function officialScheduleOutbox(delay=0){
+ if(!imgOn()||navigator.onLine===false||officialSendTimer||officialSendBusy||officialMissingFlow||!officialReadOutbox(meId()).length)return;
+ officialSendTimer=setTimeout(()=>{
+  officialSendTimer=null;
+  officialFlushOutbox();
+ },delay);
+}
+async function officialFlushOutbox(){
+ const user=meId();
+ if(!imgOn()||officialSendBusy)return;
+ officialSendBusy=true;
+ let delay=0;
+ try{
+  await imgSync();
+  if(user!==meId())return;
+  const jobs=officialReadOutbox(user),batch=[],removed=new Set();
+  for(const job of jobs){
+   const items=job.section==="wish"?S.wish:job.section==="col"?S.col:S.items;
+   const item=items?.find(piece=>piece.id===job.itemId);
+   if(!item){removed.add(job.id);continue}
+   const front=officialOwnPhoto(item.img,user),back=officialOwnPhoto(item.imgBack,user);
+   if(!front||isData(item.imgBack)){delay=5000;continue}
+   batch.push({...job.initial,id:job.id,source_front:front,source_back:back||null});
+   if(batch.length===8)break;
+  }
+  if(batch.length){
+   const confirmed=await api("POST","rpc/mypoca_catalog_submit_saved",{batch});
+   if(user!==meId())return;
+   if(!Array.isArray(confirmed))throw new Error("Respuesta inesperada del catálogo.");
+   for(const id of confirmed)removed.add(id);
+   if(confirmed.length<batch.length)delay=15000;
+  }
+  officialWriteOutbox(user,officialReadOutbox(user).filter(job=>!removed.has(job.id)));
+  officialSendFailures=0;
+ }catch(e){
+  officialMissingFlow=/PGRST202|schema cache/i.test(e.message);
+  delay=Math.min(60000,5000*2**Math.min(++officialSendFailures,4));
+ }finally{
+  officialSendBusy=false;
+  officialScheduleOutbox(delay);
+ }
+}
+window.addEventListener("online",()=>officialScheduleOutbox());
+
+async function officialInventory(node,location){
+ const group=location.group;
+ node.innerHTML=`<p class="mu">${group?"Fichas ya visibles en Colección o Wishlist de perfiles públicos.":"Explora las photocards que la comunidad ya muestra en sus perfiles públicos."}</p>
+ ${officialSearchForm(location.search,group?"Buscar photocards":"Buscar grupos")}
+ <div class="official-list" data-official-list></div><div data-official-more role="status"></div>`;
+ const list=node.querySelector("[data-official-list]"),more=node.querySelector("[data-official-more]");
+ let after=group?0:"";
+ node.rows=[];
+ more.more=async()=>{
+  more.innerHTML='<p class="mu">Cargando…</p>';
+  try{
+   const search=location.search||"";
+   const page=group?await api("POST","rpc/mypoca_catalog_inventory_list",{group_filter:group.group_key,after_id:after,search}):
+    await api("POST","rpc/mypoca_catalog_inventory_groups",{after_group:after,search});
+   if(!node.isConnected||node!==$("official-body"))return;
+   const rows=page.slice(0,officialPageSize);
+   list.insertAdjacentHTML("beforeend",rows.map((row,index)=>{
+    const name=group?row.name:row.group_name,sub=group?row.origin:`${row.pieces} ${Number(row.pieces)===1?"photocard":"photocards"}`;
+    return `<button type="button" class="official-row" onclick="officialSelect(${node.rows.length+index})">
+      <span><strong>${esc(name)}</strong>${sub?`<small>${esc(sub)}</small>`:""}</span><span aria-hidden="true">›</span></button>`;
+   }).join(""));
+   node.rows.push(...rows);
+   if(rows.length)after=group?rows.at(-1).id:rows.at(-1).group_key;
+   more.innerHTML=page.length>officialPageSize?officialLink("Cargar más","this.parentElement.more()"):
+    node.rows.length?"":'<p class="mu">No hay fichas pendientes en esta selección.</p>';
+  }catch(e){if(node.isConnected)more.innerHTML=`<p class="mu">${esc(officialError(e))}</p>`+officialLink("Reintentar","this.parentElement.more()")}
+ };
+ await more.more();
 }
 
 startAvailableApp();
