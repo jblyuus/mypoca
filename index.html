@@ -1206,11 +1206,29 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 @media(max-width:360px){.official-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.official-entry{padding:12px}}
 .official-group-mark{position:relative}
 .official-group-mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.official-catalog[data-route="groups"] .official-groups{grid-template-columns:minmax(0,1fr);gap:14px}
-.official-catalog[data-route="groups"] .official-group-mark{aspect-ratio:4/3}
+.official-catalog[data-route="groups"] .official-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.official-catalog[data-route="groups"] .official-group-tile{padding:0;overflow:hidden;gap:0;align-items:end}
+.official-catalog[data-route="groups"] .official-group-mark{aspect-ratio:3/2;border-radius:0;align-self:start}
+.official-catalog[data-route="groups"] .official-group-arrow{margin:0 10px 12px 0}
+.official-group-copy{display:grid;justify-items:start;gap:4px;min-width:0}
+.official-catalog[data-route="groups"] .official-group-copy{padding:10px 5px 11px 11px}
+.official-group-copy strong{font-size:clamp(15px,4vw,21px);line-height:1.2}
+.official-group-korean{font-size:13px;color:var(--mu);overflow-wrap:anywhere}
+.official-group-type{display:inline-block;border:1px solid var(--line);border-radius:999px;
+ background:var(--tint);color:var(--ac);font-size:11px;font-weight:700;line-height:1.15;padding:4px 7px}
+.official-group-details{display:flex;gap:8px;align-items:center;margin:-3px 0 11px;color:var(--mu)}
 @media(min-width:660px){
- .official-catalog[data-route="groups"] .official-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .official-catalog[data-route="groups"] .official-groups{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+.official-tag-picker{margin:0;padding:12px;min-width:0;border:1px solid var(--line);border-radius:14px}
+.official-tag-picker legend{font-weight:600;padding:0 5px}
+.official-tag-picker .official-tag-options{margin-bottom:8px;max-height:190px;overflow:auto}
+.official-tag-picker .official-tag-options:empty,.official-tag-picker [data-tag-status]:empty{display:none}
+.official-tag-picker .official-tag-options button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.official-tag-filter[hidden]{display:none}
+.official-tag-filter{margin-bottom:8px}
+.official-tag-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.official-tag-add input{min-width:0}
 .official-meta-panel{min-width:0;margin:0;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .official-meta-panel legend{font-weight:600;padding:0 5px}
 .official-meta-panel [data-official-options],.official-meta-panel details{display:grid;gap:8px}
@@ -5197,7 +5215,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.79",VK="mypoca-ver";
+const APP_VER="1.80",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -6635,7 +6653,8 @@ const officialTables={
 };
 const officialSections={members:"Miembros",album:"Álbumes",event:"Eventos",other:"Otros",info:"Información"};
 const officialOriginLabels={album:"Álbum",event:"Evento",other:"Otros"};
-const officialGroupFields="id,name,debut,agency,members,info,published,cover_photo,member_photos";
+const officialGroupTypes={girl_group:"Girl Group",boy_group:"Boy Group"};
+const officialGroupFields="id,name,korean_name,group_type,debut,agency,members,info,published,cover_photo,member_photos";
 const officialCardFields="id,group_id,origin_id,name,member,unit,version,tags,notes,front,back,thumb";
 const officialQueueFields="id,author_id,name,group_name,member,unit,origin,tags,has_back,source_front,source_back,created_at";
 const officialPageSize=18;
@@ -6751,7 +6770,10 @@ function officialRows(view,rows,start){
    const photo=officialPhoto(row.cover_photo||row.memberPhoto);
    return `<button type="button" class="official-group-tile${row.memberName?" official-member-tile":""}" onclick="${select}">
    <span class="official-group-mark" aria-hidden="true">${photo?`<img src="${esc(photo)}" alt="" loading="lazy" decoding="async">`:esc(name.trim().slice(0,2).toUpperCase())}</span>
-   <strong>${esc(name)}</strong><span class="official-group-arrow" aria-hidden="true">›</span></button>`;
+   <span class="official-group-copy"><strong>${esc(name)}</strong>
+    ${row.korean_name?`<span class="official-group-korean" lang="ko">${esc(row.korean_name)}</span>`:""}
+    ${officialGroupTypes[row.group_type]?`<span class="official-group-type">${officialGroupTypes[row.group_type]}</span>`:""}
+   </span><span class="official-group-arrow" aria-hidden="true">›</span></button>`;
   }
   const sub=view==="queue"?[row.group_name,row.member||row.unit,row.origin].filter(Boolean).join(" · "):row.released||"";
   return `<button type="button" class="official-row" onclick="${select}"><span><strong>${esc(name)}</strong>${sub?`<small>${esc(sub)}</small>`:""}</span><span aria-hidden="true">›</span></button>`;
@@ -6808,13 +6830,17 @@ async function officialOpen(location){
    node.innerHTML=`<p class="official-notice"><strong>Catálogo en prueba</strong><span>Estamos revisando las photocards y añadiendo grupos poco a poco. Gracias por tu paciencia mientras crece el catálogo de mypoca 💙</span></p>
    <div class="official-actions">${officialLink("Aportar una photocard","officialGo('choose')")}${isAdmin()?officialLink("Panel de revisión","officialGo('queue')"):""}</div>
    ${officialSearchForm(location.search,"Buscar grupos")}`;
-   await officialList(node,"groups",{select:"id,name,cover_photo",published:"eq.true",...search},"groups","Pronto habrá más grupos para explorar.");
+   const groupSearch=location.search?{search_names:"ilike.*"+location.search+"*"}:{};
+   const empty=location.search?"No encontramos grupos que coincidan.":"Pronto habrá más grupos para explorar.";
+   await officialList(node,"groups",{select:"id,name,korean_name,group_type,cover_photo",published:"eq.true",...groupSearch},"groups",empty);
   }else if(location.view==="group"){
    const group=await officialOne("groups",location.id,officialGroupFields);
    if(!live())return;
    const section=location.section||"members";
    officialHeading(group.name);
-   node.innerHTML=officialTabs(group.id,section)+(isAdmin()?`<div class="official-actions official-group-tools">
+   node.innerHTML=`${group.korean_name||officialGroupTypes[group.group_type]?`<div class="official-group-details">
+    ${group.korean_name?`<span lang="ko">${esc(group.korean_name)}</span>`:""}
+    ${officialGroupTypes[group.group_type]?`<span class="official-group-type">${officialGroupTypes[group.group_type]}</span>`:""}</div>`:""}`+officialTabs(group.id,section)+(isAdmin()?`<div class="official-actions official-group-tools">
     ${officialLink("Editar grupo y fotos",`officialGo('groupEdit',${group.id})`)}</div>`:"");
    if(section==="info")node.innerHTML+=`<div class="official-info">${group.cover_photo?`<img class="official-info-cover" src="${esc(officialPhoto(group.cover_photo))}" alt="" loading="lazy" decoding="async">`:""}${kv("Agencia",group.agency)+kv("Debut",group.debut)}<p>${esc(group.info||"Pronto habrá más información de este grupo.")}</p></div>`;
    else if(section==="members"){
@@ -6933,13 +6959,14 @@ function officialContributionForm(node,piece){
  ${officialInput("Miembro","member",arName(piece.artist),60)}
  ${officialInput("Unit","unit",arName(piece.unit),60)}
  ${officialInput("Álbum, evento u otro origen","origin",eraNm(piece.era),100)}
- ${officialInput("Tags separados por comas","tags",(piece.tags||[]).join(", "),700)}
+ ${officialTagPicker(piece.tags)}
  ${piece.imgBack?'<label class="official-check"><input name="back" type="checkbox" checked> Incluir foto del reverso</label>':""}
  <label class="official-check"><input name="consent" type="checkbox" required> Tengo permiso para compartir estas fotos en el catálogo.</label>
  <button class="pri">Enviar a revisión</button><p class="mu" data-form-status role="status"></p></form>`;
+ officialPaintTags(node.querySelector("form"));
 }
-function officialTags(value){
- return mergeCatalogTags([],String(value||"").split(",")).slice(0,16).map(tag=>[...tag].slice(0,60).join(""));
+function officialTags(values){
+ return mergeCatalogTags([],values||[]).slice(0,16).map(tag=>[...tag].slice(0,60).join(""));
 }
 function officialFields(form,fields){
  const data=new FormData(form);
@@ -7019,7 +7046,7 @@ function officialSend(event){
  event.preventDefault();
  const form=event.currentTarget,piece=officialLocation.piece,user=meId();
  const fields=officialFields(form,["name","group_name","member","unit","origin","tags"]);
- fields.tags=officialTags(fields.tags);
+ fields.tags=officialPickedTags(form);
  const hasBack=new FormData(form).has("back");
  return officialFormBusy(form,async()=>{
   if(!fields.name||!fields.group_name)throw new Error("Elige un nombre y un grupo para el aporte.");
@@ -7069,6 +7096,11 @@ async function officialGroupEditor(node,location,live){
  <form class="official-form" onsubmit="officialSaveGroup(event)">
  <h4>${group?"Editar "+esc(group.name):"Nuevo grupo"}</h4>
  ${officialInput("Nombre del grupo","name",group?.name,60)}
+ ${officialInput("Nombre en coreano","korean_name",group?.korean_name,60)}
+ <label class="official-field">Tipo de grupo<select name="group_type">
+  <option value="">Sin especificar</option>${Object.entries(officialGroupTypes).map(([value,label])=>
+   `<option value="${value}" ${group?.group_type===value?"selected":""}>${label}</option>`).join("")}
+ </select></label>
  ${!group&&known.length?`<label class="official-field">Usar un grupo de mi biblioteca<select onchange="officialMyGroup(this)"><option value="">Elige un grupo</option>${known.map(g=>`<option>${esc(g)}</option>`).join("")}</select></label>`:""}
  ${officialInput("Agencia","agency",group?.agency,120)}
  ${officialInput("Fecha de debut","debut",group?.debut,10,"date")}
@@ -7083,7 +7115,7 @@ async function officialGroupEditor(node,location,live){
  form.photoChanges=new Map();
  officialUpdateMemberPhotos(form);
  const list=node.querySelector("[data-official-group-list]");
- const filter=location.search?{name:"ilike.*"+location.search+"*"}:{};
+ const filter=location.search?{search_names:"ilike.*"+location.search+"*"}:{};
  const rows=await officialRead("groups",{select:"id,name,published",order:"name.asc",limit:21,...filter});
  if(!live())return;
  list.innerHTML=`<div class="official-actions">${rows.slice(0,20).map(row=>officialLink(row.name+(row.published?"":" · Borrador"),`officialManageGroup(${row.id})`)).join("")}
@@ -7103,7 +7135,7 @@ function officialSaveGroup(event){
  event.preventDefault();
  const form=event.currentTarget,id=officialLocation.id;
  return officialFormBusy(form,async()=>{
-  const fields=officialFields(form,["name","agency","debut","members","info"]);
+  const fields=officialFields(form,["name","korean_name","group_type","agency","debut","members","info"]);
   if(!fields.name)throw new Error("Elige un nombre para el grupo.");
   fields.members=officialMemberNames(fields.members);
   const changes=new Map(form.photoChanges),previous=form.groupPhotos,user=meId();
@@ -7166,7 +7198,7 @@ async function officialEditor(node,location,live){
   `<option value="${key}" ${(card?.mypoca_catalog_origins?.kind||"album")===key?"selected":""}>${label}</option>`).join("")}</select></label>
  ${officialInput("Álbum, evento u otro origen","origin",origin,100)}
  ${officialInput("Versión","version",source.version,120)}
- ${officialInput("Tags separados por comas","tags",(source.tags||[]).join(", "),700)}
+ ${officialTagPicker(source.tags)}
  <label class="official-field">Información adicional<textarea name="notes" rows="3" maxlength="700">${esc(source.notes||"")}</textarea></label>
  ${submission?.inventory?'<label class="official-check"><input type="checkbox" required> Tengo permiso para publicar las imágenes de esta ficha.</label>':""}
  <p class="mu">Si el grupo es nuevo, quedará como borrador. Puedes mostrarlo desde Gestionar grupos.</p>
@@ -7318,8 +7350,8 @@ function officialSaveCard(event){
  event.preventDefault();
  const form=event.currentTarget,location=officialLocation,card=location.card,submission=location.submission,user=meId();
  const data=new FormData(form),photos={...$("official-body").selectedPhotos};
- const fields=officialFields(form,["name","group","origin","kind","member","unit","version","tags","notes"]);
- const {group,origin,kind,...record}=fields;
+ const fields=officialFields(form,["name","group","origin","kind","member","unit","version","notes"]);
+ const {group,origin,kind,...record}=fields,tags=officialPickedTags(form);
  return officialFormBusy(form,async()=>{
   if(!record.name||!group||!origin)throw new Error("Elige un nombre, un grupo y un origen para la ficha.");
   const load=async side=>{
@@ -7338,7 +7370,7 @@ function officialSaveCard(event){
   ]);
   const target=await officialEnsureGroup(group,record.member);
   const source=await officialEnsureOrigin(target.id,kind,origin);
-  const body={...record,group_id:target.id,origin_id:source.id,tags:officialTags(record.tags),front:frontPath,thumb:thumbPath,back:backPath};
+  const body={...record,group_id:target.id,origin_id:source.id,tags,front:frontPath,thumb:thumbPath,back:backPath};
   if(card)await officialWriteRecord("cards",body,card.id);
   else if(submission?.inventory)await api("POST","rpc/mypoca_catalog_review_inventory",{item:submission.id,fields:body,existing:null});
   else await api("POST","rpc/mypoca_catalog_publish",{submission:submission?.id||null,fields:body,existing:null});
@@ -7393,7 +7425,7 @@ function officialEnqueue(item,section){
  try{
   const jobs=officialReadOutbox(user);
   jobs.push({id:crypto.randomUUID(),section,itemId:item.id,
-   initial:{name:item.name,group_name:item.grupo,member:arName(item.artist),unit:arName(item.unit),origin:eraNm(item.era),tags:officialTags((item.tags||[]).join(","))}});
+   initial:{name:item.name,group_name:item.grupo,member:arName(item.artist),unit:arName(item.unit),origin:eraNm(item.era),tags:officialTags(item.tags)}});
   officialWriteOutbox(user,jobs);
   officialScheduleOutbox(0);
   toast("Photocard guardada. Enviando aporte a revisión…");
@@ -7561,6 +7593,7 @@ function officialMetaPanel(){
 function officialOption(value,label){return `<option value="${esc(value)}">${esc(label)}</option>`}
 function officialMetaChoices(form){
  const panel=form.querySelector("[data-official-options]"),meta=form.catalogMetadata;
+ officialPaintTags(form);
  if(!meta){
   panel.innerHTML='<p class="mu">Elige un grupo del catálogo para reutilizar sus datos.</p>';
   form.querySelector("[data-official-rename]").hidden=true;
@@ -7572,9 +7605,9 @@ function officialMetaChoices(form){
   origin:meta.origins.map(origin=>officialOption(origin.id,origin.name+" · "+kinds[origin.kind])),
   tag:meta.tags.map(tag=>officialOption(tag,tag))
  };
- panel.innerHTML=Object.entries(officialMetaFields).map(([field,label])=>choices[field].length?
-   `<label class="official-field">${label} existente<select aria-label="${label} existente" data-meta-field="${field}" onchange="officialChooseMeta(this)">
-    <option value="">${field==="tag"?"Añadir un tag":"Seleccionar"}</option>${choices[field].join("")}</select></label>`:"").join("")
+ panel.innerHTML=["member","origin"].map(field=>choices[field].length?
+   `<label class="official-field">${officialMetaFields[field]} existente<select aria-label="${officialMetaFields[field]} existente" data-meta-field="${field}" onchange="officialChooseMeta(this)">
+    <option value="">Seleccionar</option>${choices[field].join("")}</select></label>`:"").join("")
   ||'<p class="mu">El grupo todavía no tiene datos para reutilizar.</p>';
  form.querySelector("[data-official-rename]").hidden=Object.values(choices).every(entries=>!entries.length);
  form.catalogChoices=choices;
@@ -7605,8 +7638,7 @@ async function officialLoadMeta(form){
 function officialChooseMeta(select){
  const form=select.form,field=select.dataset.metaField,value=select.value;
  if(!value)return;
- if(field==="tag")form.elements.tags.value=mergeCatalogTags(form.elements.tags.value.split(","),[value]).join(", ");
- else if(field==="member")form.elements.member.value=value;
+ if(field==="member")form.elements.member.value=value;
  else{
   const origin=form.catalogMetadata?.origins.find(row=>String(row.id)===value);
   if(origin){form.elements.origin.value=origin.name;form.elements.kind.value=origin.kind}
@@ -7633,8 +7665,8 @@ async function officialRenameValue(button){
   if(origin&&form.elements.kind.value===origin.kind&&officialMemberKey(form.elements.origin.value)===officialMemberKey(origin.name))
    form.elements.origin.value=replacement;
   if(field==="tag"){
-   form.elements.tags.value=mergeCatalogTags([],form.elements.tags.value.split(",").map(tag=>
-    officialMemberKey(tag)===officialMemberKey(previous)?replacement:tag)).join(", ");
+   form.elements.tags.value=JSON.stringify(mergeCatalogTags([],officialPickedTags(form).map(tag=>
+    officialMemberKey(tag)===officialMemberKey(previous)?replacement:tag)));
   }
   form.elements.rename_replacement.value="";
   status.textContent="Nombre actualizado en el catálogo.";
@@ -7700,6 +7732,67 @@ async function officialSyncLibrary(force=false){
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)officialSyncLibrary()});
 setInterval(()=>officialSyncLibrary(),15*60000);
+
+function officialTagPicker(tags){
+ return `<fieldset class="official-tag-picker"><legend>Tags</legend>
+ <input type="hidden" name="tags" value="${esc(JSON.stringify(tags||[]))}">
+ <div class="pick official-tag-options" data-tag-options role="group" aria-label="Tags para la photocard"></div>
+ <label class="official-field official-tag-filter" hidden>Buscar tag<input type="search" data-tag-search oninput="officialPaintTags(this.form)"></label>
+ <div class="official-tag-add"><input type="text" maxlength="60" data-tag-new aria-label="Nuevo tag" placeholder="Nuevo tag" onkeydown="officialTagKey(event)">
+ <button type="button" class="sec sm" onclick="officialAddTag(this.form)">Añadir tag</button></div>
+ <p class="mu" data-tag-status role="status"></p></fieldset>`;
+}
+function officialPickedTags(form){
+ return officialTags(JSON.parse(form.elements.tags.value));
+}
+function officialPaintTags(form){
+ const panel=form.querySelector("[data-tag-options]");
+ if(!panel)return;
+ const selected=officialPickedTags(form);
+ const selectedKeys=new Set(selected.map(catalogKey));
+ const chips=mergeCatalogTags(selected,[...(form.catalogMetadata?.tags||[]),...allT(),...(form.customTags||[])]);
+ const search=form.querySelector("[data-tag-search]");
+ search.parentElement.hidden=chips.length<=24;
+ const query=search.parentElement.hidden?"":catalogKey(search.value);
+ const matches=chips.filter(tag=>selectedKeys.has(catalogKey(tag))||catalogKey(tag).includes(query));
+ panel.tagChoices=matches;
+ panel.innerHTML=matches.map((tag,index)=>{
+  const on=selectedKeys.has(catalogKey(tag));
+  return `<button type="button" class="ch${on?" on":""}" aria-pressed="${on}" onclick="officialToggleTag(this,${index})">${esc(tag)}</button>`;
+ }).join("");
+}
+function officialToggleTag(button,index){
+ const form=button.form,tag=button.closest("[data-tag-options]").tagChoices[index];
+ const key=catalogKey(tag),selected=officialPickedTags(form);
+ const included=selected.some(label=>catalogKey(label)===key);
+ const status=form.querySelector("[data-tag-status]");
+ if(!included&&selected.length>=16){status.textContent="Puedes elegir hasta 16 tags.";return}
+ form.elements.tags.value=JSON.stringify(included?selected.filter(label=>catalogKey(label)!==key):[...selected,tag]);
+ status.textContent="";
+ officialPaintTags(form);
+ const panel=form.querySelector("[data-tag-options]");
+ panel.children[panel.tagChoices.findIndex(label=>catalogKey(label)===key)]?.focus({preventScroll:true});
+}
+function officialAddTag(form){
+ const input=form.querySelector("[data-tag-new]"),status=form.querySelector("[data-tag-status]");
+ const value=input.value.trim();
+ if(!value)return;
+ if(value.includes(",")){status.textContent="Escribe un tag a la vez, sin comas.";return}
+ const selected=officialPickedTags(form);
+ if(selected.some(tag=>catalogKey(tag)===catalogKey(value))){input.value="";status.textContent="";return}
+ if(selected.length>=16){status.textContent="Puedes elegir hasta 16 tags.";return}
+ form.customTags=mergeCatalogTags(form.customTags||[],[value]);
+ form.elements.tags.value=JSON.stringify([...selected,value]);
+ input.value="";
+ status.textContent="";
+ officialPaintTags(form);
+ input.focus({preventScroll:true});
+}
+function officialTagKey(event){
+ if(event.key!=="Enter"||event.isComposing)return;
+ event.preventDefault();
+ officialAddTag(event.currentTarget.form);
+}
 
 startAvailableApp();
 initPasswordRecovery();
