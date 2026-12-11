@@ -1263,6 +1263,11 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .official-chronology header p{margin:4px 0 0}
 .official-detail-tags .ctags{justify-content:flex-start;margin-top:8px;gap:5px}
 .official-detail-tags .ctag{font-size:12px;padding:3px 9px}
+.official-credit{display:flex;align-items:center;gap:9px;width:fit-content;margin:10px 0;padding:6px 11px 6px 6px;
+ border:1px solid var(--line);border-radius:18px;background:var(--tint);font-size:13px;max-width:100%;overflow-wrap:anywhere}
+.official-credit .social-avatar{width:28px;height:28px;flex:0 0 28px;font-size:12px}
+.official-credit a{color:var(--ac);font-weight:700;text-underline-offset:3px;text-decoration:underline}
+.official-watermark-issue{display:grid;justify-items:start;gap:4px}
 @media(min-width:660px){.official-origins{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .official-catalog[data-route="groups"] .official-group-arrow{margin:0 10px 12px 0}
 .official-group-copy{display:grid;justify-items:start;gap:4px;min-width:0}
@@ -5270,7 +5275,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.87",VK="mypoca-ver";
+const APP_VER="1.88",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -6955,6 +6960,7 @@ async function officialOpen(location){
    node.card=detail;
    officialHeading(detail.name);
    officialDetail(node,detail);
+   void officialLoadCredit(node,detail.id);
   }else if(location.view==="linkCopy")officialLinkLibrary(node,location);
   else if(location.view==="choose")officialChoose(node,location);
   else if(location.view==="contribute")officialContributionForm(node,location.piece);
@@ -6978,11 +6984,28 @@ function officialDetail(node,card){
   +kv("Origen",card.mypoca_catalog_origins?.name)+kv("Categoría",officialOriginLabels[card.mypoca_catalog_origins?.kind])+kv("Versión",card.version)}
   ${card.notes?`<p>${esc(card.notes)}</p>`:""}</div>
  <div class="official-detail-tags">${wishlistTags(card.tags)}</div>
+ <div data-catalog-credit hidden></div>
  <div class="official-actions official-detail-actions">${officialLink("Agregar a Pedidos","officialAdd('ped')","pri")}
  ${officialLink("Agregar a Colección","officialAdd('col')","sec")}
  ${officialLink("Agregar a Wishlist","officialAdd('wish')","sec")}
  ${allItems().some(item=>officialIsLibraryCard(item)&&!item.catalogId)?officialLink("Vincular copia guardada","officialOpen({view:'linkCopy',card:$('official-body').card,back:officialLocation})"):""}
  ${isAdmin()?officialLink("Editar ficha","officialEditDetail()"):""}</div></div></div>`;
+}
+async function officialLoadCredit(node,id){
+ const holder=node.querySelector("[data-catalog-credit]");
+ try{
+  const [credit]=await api("POST","rpc/mypoca_catalog_public_credit",{target:id});
+  if(!credit?.username||!holder?.isConnected||!officialPageIsCurrent(node))return;
+  const username=credit.username,photo=String(credit.photo||"");
+  const avatar=isData(photo)?`<img class="social-avatar" src="${esc(photo)}" alt="" loading="lazy">`:socialAvatar(credit);
+  holder.innerHTML=`<div class="official-credit">${avatar}<span>Obtenida de: <a href="?u=${encodeURIComponent(username)}" data-user="${esc(username)}">@${esc(username)}</a></span></div>`;
+  holder.querySelector("a").onclick=event=>{
+   if(event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+   event.preventDefault();
+   openPub(event.currentTarget.dataset.user);
+  };
+  holder.hidden=false;
+ }catch(e){}
 }
 function officialEditDetail(){
  const card=$("official-body")?.card;
@@ -8194,13 +8217,16 @@ async function officialStoreOriginal(image){
  await officialStorage("catalog-originals",path,"POST",file);
  return path;
 }
-function officialCompareWatermarkSource(marked,candidate){
- if(Math.abs((marked.naturalWidth/marked.naturalHeight)/(candidate.naturalWidth/candidate.naturalHeight)-1)>.015)return false;
- const width=48,height=64,canvas=document.createElement("canvas");
- canvas.width=width;canvas.height=height;
+const officialWatermarkSampleWidth=48,officialWatermarkSampleHeight=64;
+function officialWatermarkSample(image){
+ const canvas=document.createElement("canvas");
+ canvas.width=officialWatermarkSampleWidth;canvas.height=officialWatermarkSampleHeight;
  const ctx=canvas.getContext("2d",{willReadFrequently:true});
- const pixels=image=>{ctx.drawImage(image,0,0,width,height);return ctx.getImageData(0,0,width,height).data};
- const original=pixels(candidate),current=pixels(marked);
+ ctx.drawImage(image,0,0,canvas.width,canvas.height);
+ return ctx.getImageData(0,0,canvas.width,canvas.height).data;
+}
+function officialCompareWatermarkSource(current,original){
+ const width=officialWatermarkSampleWidth,height=officialWatermarkSampleHeight;
  let total=0,count=0;
  for(let top=0;top<height;top+=8)for(let left=0;left<width;left+=8){
   let sum=0,n=0;
@@ -8217,20 +8243,31 @@ function officialCompareWatermarkSource(marked,candidate){
  return count>0&&total/count<=3.8;
 }
 async function officialRecoverWatermarkSource(markedPath,candidates){
- if(!candidates.length)return null;
- const marked=await officialBitmap(officialPhoto(markedPath));
- let match=null;
+ if(!candidates.length)return {reason:"No hay un original vinculado."};
+ let marked;
+ try{marked=await officialBitmap(officialPhoto(markedPath))}
+ catch(e){return {reason:"No se pudo leer la foto del catálogo."}}
+ const current=officialWatermarkSample(marked),aspect=marked.naturalWidth/marked.naturalHeight;
+ let match=null,matchSample;
+ let loaded=false;
  for(const path of candidates){
   try{
    const candidate=await officialBitmap(IMGB+path);
-   if(!officialCompareWatermarkSource(marked,candidate))continue;
-   if(match)return null;
+   loaded=true;
+   if(Math.abs(aspect/(candidate.naturalWidth/candidate.naturalHeight)-1)>.015)continue;
+   const sample=officialWatermarkSample(candidate);
+   if(!officialCompareWatermarkSource(current,sample))continue;
+   if(match){
+    if(!sample.every((value,offset)=>value===matchSample[offset]))return {reason:"Hay más de un original posible."};
+    continue;
+   }
    match=candidate;
+   matchSample=sample;
   }catch(e){}
  }
- return match;
+ return match?{image:match}:{reason:loaded?"La foto vinculada no coincide con la publicada.":"No se pudo abrir la foto original vinculada."};
 }
-async function officialPrepareCardPhotos(card,user,front=null,back=null,removeBack=false){
+async function officialPrepareCardPhotos(card,user,front=null,back=null,removeBack=false,issues={}){
  let sources;
  const candidatesFor=async side=>{
   sources ||= api("POST","rpc/mypoca_catalog_photo_sources",{target:card.id});
@@ -8248,8 +8285,14 @@ async function officialPrepareCardPhotos(card,user,front=null,back=null,removeBa
   }
   if(!image){
    const legacy=officialHasWatermark(current,"photo",1)||officialHasWatermark(current,"photo",2);
-   image=legacy?await officialRecoverWatermarkSource(current,await candidatesFor(side)):
-    await officialBitmap(officialPhoto(current));
+   if(legacy){
+    const result=await officialRecoverWatermarkSource(current,await candidatesFor(side));
+    image=result.image;
+    if(result.reason)issues[side]=result.reason;
+   }else{
+    try{image=await officialBitmap(officialPhoto(current))}
+    catch(e){issues[side]="No se pudo leer la foto del catálogo."}
+   }
   }
   if(!image)return {path:current,original,image:null};
   if(user!==meId()||!isAdmin())throw new Error("Tu sesión ha cambiado.");
@@ -8271,7 +8314,8 @@ function officialWatermarkPanel(){
  </div><div class="official-actions" data-watermark-originals>${officialWatermarkOriginalLinks(officialWatermarkJob)}</div>`;
 }
 function officialWatermarkOriginalLinks(job){
- return (job?.unresolved||[]).slice(0,20).map(card=>officialLink(card.name,`officialGo('detail',${card.id})`)).join("");
+ return (job?.unresolved||[]).slice(0,20).map(card=>`<div class="official-watermark-issue">
+  ${officialLink(card.name,`officialGo('detail',${card.id})`)}<small class="mu">${esc(card.reason)}</small></div>`).join("");
 }
 function officialWatermarkStatus(job,status){
  job.status=status;
@@ -8298,13 +8342,14 @@ async function officialWatermarkArchive(){
     if(!isAdmin()||user!==meId())return;
     cursor=card.id;
     try{
-     const photos=await officialPrepareCardPhotos(card,user);
+     const issues={};
+     const photos=await officialPrepareCardPhotos(card,user,null,null,false,issues);
      if(!isAdmin()||user!==meId())return;
      const missing=[
-      !officialHasWatermark(photos.front,"photo",3)?"frente":"",
-      photos.back&&!officialHasWatermark(photos.back,"photo",3)?"reverso":""
+      issues.front?"Frente: "+issues.front:"",
+      issues.back?"Reverso: "+issues.back:""
      ].filter(Boolean);
-     if(missing.length){needsOriginal++;job.unresolved.push({id:card.id,name:card.name+" · "+missing.join(" y ")})}
+     if(missing.length){needsOriginal++;job.unresolved.push({id:card.id,name:card.name,reason:missing.join(" ")})}
      if(photos.front!==card.front||photos.back!==card.back||photos.thumb!==card.thumb){
       // Conserva los cambios de otra pestaña durante el procesamiento.
       const match=path=>path?"eq."+path:"is.null";
