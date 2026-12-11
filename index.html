@@ -1149,8 +1149,11 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .catalog-popover-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:8px 0;font-size:13px}
 .catalog-popover-data dt{color:var(--mu);margin-bottom:2px}
 .catalog-popover-data dd{margin:0;font-weight:650;overflow-wrap:anywhere}
-.catalog-popover-editions{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 0;padding:0;list-style:none}
-.catalog-popover-editions li{border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:12px;overflow-wrap:anywhere}
+.catalog-popover-editions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:5px 0 12px;padding:0;list-style:none}
+.catalog-popover-editions li{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:6px;
+ min-width:0;padding:4px 6px 4px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);
+ font-size:12px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.catalog-popover-editions .official-edition-cover{border-radius:6px;font-size:9px}
 .catalog-popover-note{margin:8px 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .official-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .official-group-tile{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;min-width:0;
@@ -1280,11 +1283,19 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .official-chronology header p{margin:4px 0 0}
 .official-detail-tags .ctags{justify-content:flex-start;margin-top:8px;gap:5px}
 .official-detail-tags .ctag{font-size:12px;padding:3px 9px}
-.official-edition-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,124px),1fr));gap:10px;margin:10px 0 18px}
+.official-edition-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,100px),1fr));gap:8px;margin:10px 0 18px}
 .official-edition-tile{padding:0;overflow:hidden;text-align:left}
-.official-edition-tile>span{aspect-ratio:1;display:grid;place-items:center;background:var(--tint);color:var(--mu)}
-.official-edition-tile img{width:100%;height:100%;object-fit:contain}
-.official-edition-tile strong{display:block;padding:8px 10px;overflow-wrap:anywhere}
+.official-edition-cover{aspect-ratio:1;display:grid;place-items:center;background:var(--tint);color:var(--mu);overflow:hidden}
+.official-edition-cover img{width:100%;height:100%;object-fit:contain}
+.official-edition-tile strong{display:block;padding:6px 8px;font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+.official-linked-editions{margin:10px 0 14px}
+.official-linked-editions h3{margin:0 0 6px;font-size:15px}
+.official-linked-edition-list{display:grid;gap:4px}
+.official-linked-edition{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;
+ min-height:44px;padding:4px 8px 4px 4px;text-align:left;font-size:13px}
+.official-linked-edition .official-edition-cover{border-radius:8px;font-size:11px}
+.official-linked-edition strong{line-height:1.25;overflow-wrap:anywhere}
+.official-linked-edition>span:last-child{color:var(--mu)}
 .official-album-block{margin:16px 0;min-width:0}
 .official-album-block h3{margin:0 0 8px}
 .official-set-preview{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(90px,130px);gap:8px;overflow-x:auto;padding:4px 2px 8px}
@@ -5397,7 +5408,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.94",VK="mypoca-ver";
+const APP_VER="1.96",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -7134,13 +7145,21 @@ function officialSetAlbumTab(albumTab){
  if((officialLocation.albumTab||"cards")===albumTab)return;
  officialOpen({...officialLocation,albumTab,search:""});
 }
+function officialEditionCover(edition,fallback){
+ const photo=officialPhoto(edition.cover_photo||fallback);
+ return `<span class="official-edition-cover" aria-hidden="true">
+  ${photo?`<img src="${esc(photo)}" alt="" loading="lazy" decoding="async">`:"Álbum"}</span>`;
+}
 function officialEditionTiles(editions,fallback){
- return `<div class="official-edition-grid">${editions.map(edition=>{
-  const photo=officialPhoto(edition.cover_photo||fallback);
-  return `<button type="button" class="official-card official-edition-tile" onclick="officialGo('albumEdition',${edition.id})">
-   <span>${photo?`<img src="${esc(photo)}" alt="" loading="lazy" decoding="async">`:"Álbum"}</span>
-   <strong>${esc(edition.name)}</strong></button>`;
- }).join("")}</div>`;
+ return `<div class="official-edition-grid">${editions.map(edition=>
+  `<button type="button" class="official-card official-edition-tile" onclick="officialGo('albumEdition',${edition.id})">
+   ${officialEditionCover(edition,fallback)}<strong>${esc(edition.name)}</strong></button>`).join("")}</div>`;
+}
+function officialLinkedEditions(editions,fallback){
+ return `<section class="official-linked-editions"><h3>Incluida en</h3><div class="official-linked-edition-list">
+  ${editions.map(edition=>`<button type="button" class="official-card official-linked-edition" onclick="officialGo('albumEdition',${edition.id})">
+   ${officialEditionCover(edition,fallback)}<strong>${esc(edition.name)}</strong><span aria-hidden="true">›</span></button>`).join("")}
+  </div></section>`;
 }
 async function officialBrowseEditions(node,origin,search){
  const after=document.createElement("div");
@@ -7211,7 +7230,7 @@ async function officialShowCardSets(node,card){
   if(!officialPageIsCurrent(node)||!sets?.length)return;
   const sections=node.querySelector("[data-catalog-editions]"),related=node.querySelector("[data-catalog-related]");
   const editions=[...new Map(sets.flatMap(set=>set.editions).map(edition=>[edition.id,edition])).values()];
-  if(editions.length)sections.innerHTML=`<section class="official-album-block"><h3>Incluida en</h3>${officialEditionTiles(editions,card.mypoca_catalog_origins.cover_photo)}</section>`;
+  if(editions.length)sections.innerHTML=officialLinkedEditions(editions,card.mypoca_catalog_origins?.cover_photo);
   const previews=sets.filter(set=>set.related.length);
   if(previews.length)related.innerHTML=`<section class="official-album-block"><h3>Otras en este set</h3>${previews.map(set=>
    `<div class="official-actions">${officialLink("Ver set · "+set.name,`officialGo('albumSet',${set.id})`)}</div>
@@ -8603,7 +8622,8 @@ async function officialLoadPopover(item,publicItem=false){
   holder.innerHTML=`${wishlistTags(summary.tags)}
    <dl class="catalog-popover-data">${fields.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>
    ${summary.editions?.length?`<div class="mu">Versiones físicas</div><ul class="catalog-popover-editions">
-   ${summary.editions.map(name=>`<li>${esc(name)}</li>`).join("")}</ul>`:""}
+   ${summary.editions.map(name=>`<li>${officialEditionCover({cover_photo:summary.edition_covers?.[name]})}
+    <span>${esc(name)}</span></li>`).join("")}</ul>`:""}
    ${summary.notes?`<p class="catalog-popover-note">${esc(summary.notes)}</p>`:""}`;
  }catch(e){}
 }
