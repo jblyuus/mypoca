@@ -1144,6 +1144,8 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 #official-title:focus:not(:focus-visible){outline:none}
 .official-tabs{flex-wrap:nowrap;overflow-x:auto;padding:3px 3px 7px;margin-inline:-3px;scrollbar-width:thin}
 .official-tabs button{flex:0 0 auto}
+.official-album-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 10px}
+.official-album-tabs button{min-height:44px;padding:9px 6px;font-weight:700}
 .official-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .official-group-tile{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;min-width:0;
  padding:10px;border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--tx);cursor:pointer;text-align:left}
@@ -1176,6 +1178,8 @@ html[data-access]:not([data-access="open"]) body>:not(#maintenance):not(#passwor
 .official-row:hover,.official-card:hover,.official-entry:hover{border-color:var(--ac)}
 .official-catalog button:focus-visible,.official-entry:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 .official-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0}
+[data-official-list][hidden]{display:none}
+.official-catalog[data-route="albumEdition"] [data-official-list-heading]{margin:20px 0 8px}
 .official-card{min-width:0;padding:5px 5px 8px;align-self:stretch}
 .official-card strong{display:block;font-size:12px;line-height:1.25;margin:6px 2px 0;overflow-wrap:anywhere}
 .official-card small{margin-inline:2px}
@@ -5363,7 +5367,7 @@ var _sm=setMode,_sc=setColor;setMode=function(m){vt(()=>_sm(m))};setColor=functi
 /* ===== Novedades por versión =====
    Actualiza APP_VER al cambiar el HTML. La creadora publica los avisos desde Ajustes > Publicar novedad.
    Cada usuario verá solo las versiones posteriores a la última que ya vio. */
-const APP_VER="1.91",VK="mypoca-ver";
+const APP_VER="1.92",VK="mypoca-ver";
 /* Novedades locales (respaldo). Las que publiques desde la app (Ajustes > Publicar novedad) se leen de Supabase y no necesitan subir el archivo. */
 const NEWS=[
  {v:"1.36",items:[["Para ti personalizado","Descubrir recomienda perfiles con grupos o bias en común contigo."]]},
@@ -6798,6 +6802,7 @@ const officialTables={
  inventory:"mypoca_catalog_inventory",
  aliases:"mypoca_catalog_origin_aliases",
  editions:"mypoca_catalog_album_editions",albumSets:"mypoca_catalog_album_sets",
+ editionCards:"mypoca_catalog_edition_cards",
  albumSetCards:"mypoca_catalog_album_set_cards",
  groups:"mypoca_catalog_groups",origins:"mypoca_catalog_origins",
  cards:"mypoca_catalog_cards",submissions:"mypoca_catalog_submissions"
@@ -6905,7 +6910,7 @@ function officialSelect(index){
   view:"cards",group:officialLocation.id,section:officialLocation.section,
   ...(row.memberName?{member:row.memberName}:{origin:row.id}),back:officialLocation
  });
- else if(["cards","albumSet"].includes(officialLocation.view))officialGo("detail",row.id);
+ else if(["cards","albumSet","albumEdition"].includes(officialLocation.view))officialGo("detail",row.id);
  else if(officialLocation.view==="queue")officialOpen({view:"editor",submission:row,back:officialLocation});
  else if(officialLocation.view==="inventory"){
   if(officialLocation.group)officialGo("editor",row.id);
@@ -6937,11 +6942,13 @@ function officialRows(view,rows,start,memberView=false){
   return `<button type="button" class="official-row" onclick="${select}"><span><strong>${esc(name)}</strong>${sub?`<small>${esc(sub)}</small>`:""}</span><span aria-hidden="true">›</span></button>`;
  }).join("");
 }
-async function officialList(node,table,params,view,empty,memberView=false){
+async function officialList(node,table,params,view,empty,memberView=false,heading=""){
  node.rows=[];
- node.innerHTML+=`<div class="${view==="cards"?"official-grid":view==="groups"?"official-groups":view==="origins"?"official-origins":"official-list"}" data-official-list></div>
- <div data-official-more role="status"></div>`;
+ node.insertAdjacentHTML("beforeend",`${heading?`<h3 data-official-list-heading hidden>${esc(heading)}</h3>`:""}
+ <div class="${view==="cards"?"official-grid":view==="groups"?"official-groups":view==="origins"?"official-origins":"official-list"}" data-official-list hidden></div>
+ <div data-official-more role="status"></div>`);
  const list=node.querySelector("[data-official-list]"),more=node.querySelector("[data-official-more]");
+ const title=node.querySelector("[data-official-list-heading]");
  let cursor=null;
  const append=async()=>{
   more.innerHTML='<p class="mu">Cargando…</p>';
@@ -6958,9 +6965,9 @@ async function officialList(node,table,params,view,empty,memberView=false){
    const rows=page.slice(0,officialPageSize);
    list.insertAdjacentHTML("beforeend",officialRows(view,rows,node.rows.length,memberView));
    node.rows.push(...rows);
-   if(rows.length)cursor=rows.at(-1);
+   if(rows.length){cursor=rows.at(-1);list.hidden=false;if(title)title.hidden=false}
    more.innerHTML=page.length>officialPageSize?officialLink("Cargar más","this.parentElement.more()"):
-    node.rows.length?"":`<p class="mu official-empty">${esc(empty)}</p>`;
+    node.rows.length||!empty?"":`<p class="mu official-empty">${esc(empty)}</p>`;
   }catch(e){if(node.isConnected)more.innerHTML=`<p class="mu">${esc(officialError(e))}</p>`+officialLink("Reintentar","this.parentElement.more()")}
  };
  more.more=append;
@@ -7027,19 +7034,22 @@ async function officialOpen(location){
    ]);
    if(!live())return;
    officialHeading(source?.name||location.member||"Todas las photocards");
-   const albumTabs=source?.kind==="album"?officialAlbumTabs(location,source):"";
-   if(albumTabs&&location.albumTab==="editions"){
-    node.innerHTML=albumTabs;
-    await officialBrowseEditions(node,source);
-    return;
-   }
+   const album=source?.kind==="album",editions=album&&location.albumTab==="editions";
    node.innerHTML=source?`<div class="official-album-header">
     ${source.cover_photo?`<img src="${esc(officialPhoto(source.cover_photo))}" alt="" decoding="async">`:""}
     <div>${source.released?`<p class="mu">${esc(officialEraDate(source.released))}</p>`:""}
-    <label class="official-field">Miembro<select onchange="officialAlbumMember(this)">
-    <option value="">Todos los miembros</option>${(group.members||[]).map(member=>`<option value="${esc(member)}" ${location.member===member?"selected":""}>${esc(member)}</option>`).join("")}</select></label>
+    ${editions?"":`<label class="official-field">Miembro<select onchange="officialAlbumMember(this)">
+    <option value="">Todos los miembros</option>${(group.members||[]).map(member=>`<option value="${esc(member)}" ${location.member===member?"selected":""}>${esc(member)}</option>`).join("")}</select></label>`}
     ${isAdmin()?officialLink("Editar era",`officialOpenEraEditor(${group.id},'${source.kind}',${source.id})`):""}</div></div>`:"";
-   node.innerHTML+=albumTabs;
+   if(album){
+    if(isAdmin())node.innerHTML+=`<div class="official-actions">${officialLink("Gestionar versiones y sets",`officialGo('albumManage',${source.id})`)}</div>`;
+    node.innerHTML+=officialAlbumTabs(editions);
+   }
+   if(editions){
+    node.innerHTML+=officialSearchForm(location.search,"Buscar versiones físicas");
+    await officialBrowseEditions(node,source,search);
+    return;
+   }
    if(memberView)node.innerHTML+=officialMemberBiography(group,location.member)+
     '<div class="official-member-filters" data-member-origin-filter></div>';
    node.innerHTML+=officialSearchForm(location.search,"Buscar photocards");
@@ -7082,15 +7092,13 @@ const officialEditionFields="id,origin_id,name,notes,cover_photo";
 const officialEditionSetRelation="mypoca_catalog_album_edition_sets";
 const officialSetCardRelation="mypoca_catalog_album_set_cards";
 
-function officialAlbumTabs(location,origin){
- const editions=location.albumTab==="editions";
- return `<div class="official-tabs" role="group" aria-label="Contenido del álbum">
-  <button type="button" class="${editions?"":"on"}" aria-pressed="${!editions}" onclick="officialSetAlbumTab('cards')">Photocards</button>
-  <button type="button" class="${editions?"on":""}" aria-pressed="${editions}" onclick="officialSetAlbumTab('editions')">Versiones físicas</button></div>
-  ${isAdmin()?'<div class="official-actions">'+officialLink("Gestionar versiones y sets",`officialGo('albumManage',${origin.id})`)+'</div>':""}`;
+function officialAlbumTabs(editions){
+ return `<div class="official-album-tabs" role="group" aria-label="Contenido del álbum">
+  <button type="button" class="${editions?"sec":"pri"}" aria-pressed="${!editions}" onclick="officialSetAlbumTab('cards')">Photocards</button>
+  <button type="button" class="${editions?"pri":"sec"}" aria-pressed="${editions}" onclick="officialSetAlbumTab('editions')">Versiones físicas</button></div>`;
 }
 function officialSetAlbumTab(albumTab){
- if(officialLocation.albumTab===albumTab)return;
+ if((officialLocation.albumTab||"cards")===albumTab)return;
  officialOpen({...officialLocation,albumTab,search:""});
 }
 function officialEditionTiles(editions,fallback){
@@ -7101,14 +7109,14 @@ function officialEditionTiles(editions,fallback){
    <strong>${esc(edition.name)}</strong></button>`;
  }).join("")}</div>`;
 }
-async function officialBrowseEditions(node,origin){
+async function officialBrowseEditions(node,origin,search){
  const after=document.createElement("div");
  node.append(after);
  let cursor=0;
  const more=async()=>{
   after.innerHTML='<p class="mu" role="status">Cargando versiones…</p>';
   try{
-   const rows=await officialRead("editions",{select:"id,name,cover_photo",origin_id:"eq."+origin.id,id:"gt."+cursor,order:"id.asc",limit:19});
+   const rows=await officialRead("editions",{select:"id,name,cover_photo",origin_id:"eq."+origin.id,id:"gt."+cursor,order:"id.asc",limit:19,...search});
    if(!officialPageIsCurrent(node))return;
    const page=rows.slice(0,18);
    if(page.length){
@@ -7120,7 +7128,7 @@ async function officialBrowseEditions(node,origin){
     cursor=page.at(-1).id;
    }
    after.innerHTML=rows.length>18?officialLink("Cargar más","this.parentElement.more()"):
-    cursor?"":'<p class="mu">Todavía no hay versiones físicas de este álbum.</p>';
+    cursor?"":`<p class="mu">${search.name?"No encontramos versiones que coincidan.":"Todavía no hay versiones físicas de este álbum."}</p>`;
   }catch(e){if(officialPageIsCurrent(node))after.innerHTML=`<p class="mu">${esc(officialError(e))}</p>`+officialLink("Reintentar","this.parentElement.more()")}
  };
  after.more=more;
@@ -7134,11 +7142,10 @@ function officialAlbumSaveButtons(handler){
 }
 async function officialEditionDetail(node,location,live){
  const edition=await officialOne("editions",location.id,officialEditionFields+
-  ",mypoca_catalog_origins(id,name,released,cover_photo,mypoca_catalog_groups(name)),"+officialEditionSetRelation+"(mypoca_catalog_album_sets(id,name))");
+  ",mypoca_catalog_origins(id,name,released,cover_photo,mypoca_catalog_groups(name))");
  if(!live())return;
  const origin=edition.mypoca_catalog_origins;
  const cover=edition.cover_photo||origin.cover_photo,photo=officialPhoto(cover);
- const sets=edition[officialEditionSetRelation].map(row=>row.mypoca_catalog_album_sets).filter(Boolean);
  node.edition={...edition,name:origin.name+" · "+edition.name,version:edition.name,front:cover,
   mypoca_catalog_groups:origin.mypoca_catalog_groups};
  officialHeading(edition.name);
@@ -7147,10 +7154,9 @@ async function officialEditionDetail(node,location,live){
   <div class="official-info">${kv("Álbum",origin.name)+kv("Grupo",origin.mypoca_catalog_groups?.name)+kv("Lanzamiento",officialEraDate(origin.released))}
   ${edition.notes?`<p>${esc(edition.notes)}</p>`:""}</div></div>
   ${officialAlbumSaveButtons("officialSaveEditionCopy")}
-  ${isAdmin()?officialLink("Editar versión",`officialOpen({view:'albumManage',id:${origin.id},edition:${edition.id},back:officialLocation})`):""}
-  <section class="official-album-block"><h3>Sets de photocards incluidos</h3>
-  ${sets.length?`<div class="official-actions">${sets.map(set=>officialLink(set.name,`officialGo('albumSet',${set.id})`)).join("")}</div>`:
-   '<p class="mu">Todavía no hay sets vinculados a esta edición.</p>'}</section>`;
+  ${isAdmin()?officialLink("Editar versión",`officialOpen({view:'albumManage',id:${origin.id},edition:${edition.id},back:officialLocation})`):""}`;
+ await officialList(node,"editionCards",{select:"id,name,member,unit,thumb",edition_id:"eq."+edition.id},
+  "cards","",false,"Photocards incluidas");
 }
 function officialSaveEditionCopy(section){
  const edition=$("official-body")?.edition;
@@ -7218,12 +7224,39 @@ async function officialManageAlbum(node,location,live){
    <label class="official-field">Información de la edición<textarea name="notes" rows="3" maxlength="700">${esc(edition?.notes||"")}</textarea></label>
    <fieldset class="official-meta-panel"><legend>Sets incluidos</legend>${sets.length?officialAlbumSetChoices(sets,chosen):
     '<p class="mu">Crea arriba el set de photocards que incluye esta versión.</p>'}</fieldset>
-   <button type="submit" class="pri">Guardar versión</button><p class="mu" data-form-status role="status"></p>
+   <div class="official-actions"><button type="submit" class="pri">Guardar versión</button>
+   ${edition?officialLink("Eliminar versión","officialDeleteAlbum(this,true)"):""}</div><p class="mu" data-form-status role="status"></p>
   </form>`;
  node.querySelectorAll("form").forEach(form=>{form.photoChanges=new Map()});
  node.editionRecord=edition;
 }
 function officialManageChoice(key,value){officialOpen({...officialLocation,[key]:Number(value)||null})}
+async function officialDeleteAlbum(button,physical=false){
+ const node=$("official-body"),form=button.form,location=officialLocation;
+ const record=physical?node.editionRecord:form.eraRecord;
+ if(!isAdmin()||!record||form.dataset.busy)return;
+ const type=physical?"la versión":"el álbum";
+ if(!confirm(`¿Eliminar ${type} «${record.name}» del catálogo?`))return;
+ const status=form.querySelector("[data-form-status]");
+ button.disabled=true;
+ try{
+  await officialFormBusy(form,async()=>{
+   status.textContent="Eliminando…";
+   const result=await api("POST","rpc/mypoca_catalog_delete_album",{
+    target_origin:physical?location.id:record.id,target_edition:physical?record.id:null
+   });
+   if(result==="in_use"){status.textContent="Este álbum aún tiene photocards o versiones físicas. Puedes eliminarlo cuando esté vacío.";return}
+   if(result!=="deleted"){status.textContent="Este registro ya no está disponible.";return}
+   officialInvalidate();
+   if(!officialPageIsCurrent(node))return;
+   const cameFromDeletedEdition=physical&&location.back?.view==="albumEdition"&&location.back.id===record.id;
+   const cameFromDeletedAlbum=!physical&&location.back?.view==="cards"&&location.back.origin===record.id;
+   const back=cameFromDeletedEdition||cameFromDeletedAlbum?location.back.back:location.back;
+   officialOpen({...location,id:physical?location.id:undefined,edition:null,candidate:null,back});
+   toast(physical?"Versión eliminada.":"Álbum eliminado.");
+  });
+ }finally{button.disabled=false}
+}
 function officialSaveSet(event){
  event.preventDefault();
  const form=event.currentTarget,location=officialLocation,title=form.elements.name.value.trim();
@@ -8400,7 +8433,8 @@ async function officialEraEditor(node,location,live){
  ${officialInput("Fecha","released",era?.released,10,"date")}
  ${officialEditorPhoto("Portada del álbum o evento","cover",era?.cover_photo)}
  ${era?.kind==="album"?officialLink("Gestionar versiones y sets",`officialGo('albumManage',${era.id})`):""}
- <button class="pri" type="submit">Guardar era</button><p class="mu" data-form-status role="status"></p>
+ <div class="official-actions"><button class="pri" type="submit">Guardar era</button>
+ ${era?.kind==="album"?officialLink("Eliminar álbum","officialDeleteAlbum(this)"):""}</div><p class="mu" data-form-status role="status"></p>
  ${officialVariantPanel(era)}
  </form>`;
  const form=node.querySelector("form");
